@@ -1,0 +1,140 @@
+/* ============================================================
+   Lampa Vision — оверлей HUD и контейнер субтитров плагина.
+
+   Здесь только структура и типографика (позиции, размеры, поток,
+   шрифты, скролл, читаемость текста). Цвета, радиусы и тени берутся
+   из переменных скина (--lv-accent, --lv-bg, --lv-fg, --lv-radius,
+   --lv-blur) — их задаёт src/skins/base.js и конкретный скин.
+
+   Селекторы: .lv-hud, .lv-hud__line, .lv-subs, .lv-subs__line,
+   .lv-subs__text
+   ============================================================ */
+
+/* --- HUD: полупрозрачная панель в углу --- */
+.lv-hud {
+    position: fixed;
+    left: clamp(1em, 2vw, 3em);
+    bottom: clamp(7em, 14vh, 12em);
+    z-index: 60;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    max-width: min(42vw, 34em);
+    max-height: min(46vh, 22em);
+    padding: 0.9em 1.1em;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    font-family: var(--lv-font-mono, ui-monospace, Consolas, "Courier New", monospace);
+    font-size: clamp(11px, 0.82vw, 18px);
+    line-height: 1.5;
+    color: var(--lv-fg, #eef2f7);
+    background: var(--lv-panel, rgba(13, 17, 23, 0.82));
+    border: 1px solid var(--lv-border, rgba(255, 255, 255, 0.14));
+    border-left: 3px solid var(--lv-accent, #3b82f6);
+    border-radius: var(--lv-radius, 14px);
+    box-shadow: var(--lv-shadow, 0 18px 44px rgba(0, 0, 0, 0.55));
+
+    -webkit-backdrop-filter: blur(var(--lv-blur, 14px));
+    backdrop-filter: blur(var(--lv-blur, 14px));
+
+    pointer-events: none;
+    word-break: break-word;
+}
+
+/* заголовок HUD */
+.lv-hud__title {
+    display: block;
+    margin: 0 0 0.4em;
+    font-size: 1.05em;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lv-accent, #3b82f6);
+}
+
+/* колонка строк (каждая строка — .lv-hud__line) */
+.lv-hud__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    min-width: 0;
+}
+
+/* скрытие HUD — модификатор от src/player/hud.js */
+.lv-hud--hide {
+    display: none !important;
+}
+
+.lv-hud__line {
+    display: block;
+    margin: 0;
+    white-space: pre-line;
+    font-variant-numeric: tabular-nums;
+    color: var(--lv-muted, rgba(238, 242, 247, 0.64));
+}
+
+/* --- Субтитры: по центру снизу --- */
+.lv-subs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: clamp(3em, 8vh, 8em);
+    z-index: 55;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2em;
+
+    padding: 0 clamp(1em, 6vw, 8em);
+    text-align: center;
+    pointer-events: none;
+}
+
+.lv-subs__line {
+    display: block;
+    max-width: 100%;
+}
+
+.lv-subs__text {
+    display: inline-block;
+    margin: 0;
+
+    font-family: var(--lv-font, system-ui, "Segoe UI", Arial, sans-serif);
+    font-size: clamp(18px, 2.3vw, 54px);
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--lv-fg, #ffffff);
+
+    /* многострочные реплики ASS/SRT: \n сохраняется */
+    white-space: pre-line;
+
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95),
+        0 0 18px rgba(0, 0, 0, 0.85),
+        0 0 2px rgba(0, 0, 0, 1);
+}
+
+/* --- Положение субтитров --- */
+.lv-subs--top {
+    bottom: auto;
+    top: clamp(3em, 8vh, 8em);
+}
+
+.lv-subs--center {
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* --- Меньше движения по запросу системы --- */
+@media (prefers-reduced-motion: reduce) {
+    .lv-hud,
+    .lv-subs {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

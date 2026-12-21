@@ -1,0 +1,16 @@
+# Сборочный контекст шлюза (каталог server/).
+node_modules
+npm-debug.log*
+*.log
+.env
+.env.*
+.git
+.gitignore
+.vscode
+.idea
+Dockerfile
+.dockerignore
+README.md
+*.md
+tmp
+*.ts
