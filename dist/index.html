@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Player — внутренний плеер для Lampa</title>
+<meta name="description" content="Vision Player — плагин для Lampa: транскодирование DTS/TrueHD/Dolby Vision для телевизоров без поддержки, HDR/HDR10, субтитры, нормализация звука.">
+<style>
+    :root{
+        --accent:#e50914;
+        --accent-2:#ff2d2d;
+        --accent-soft:rgba(229,9,20,.16);
+        --bg:#07070a;
+        --bg-2:#0e0e14;
+        --card:#13131b;
+        --fg:#f5f6f8;
+        --muted:#9aa0ab;
+        --border:rgba(255,255,255,.1);
+        --radius:18px;
+        --font:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{margin:0;padding:0}
+
+    body{
+        background:
+            radial-gradient(1200px 620px at 82% -12%,var(--accent-soft),transparent 62%),
+            radial-gradient(900px 520px at 6% 4%,rgba(255,255,255,.05),transparent 58%),
+            var(--bg);
+        color:var(--fg);
+        font-family:var(--font);
+        line-height:1.6;
+        -webkit-font-smoothing:antialiased;
+    }
+
+    .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+    header{
+        display:flex;align-items:center;justify-content:space-between;
+        gap:16px;padding:26px 0;
+    }
+
+    .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+
+    .mark{
+        width:42px;height:42px;border-radius:12px;flex:0 0 auto;
+        background:linear-gradient(135deg,var(--accent),var(--accent-2));
+        display:grid;place-items:center;
+        font-weight:800;font-size:17px;letter-spacing:.02em;color:#fff;
+        box-shadow:0 10px 30px rgba(229,9,20,.35);
+    }
+
+    .brand b{display:block;font-size:17px;letter-spacing:.01em}
+    .brand span{display:block;font-size:12.5px;color:var(--muted)}
+
+    nav{display:flex;gap:10px;flex-wrap:wrap}
+    nav a{
+        color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;
+        padding:8px 14px;border-radius:999px;border:1px solid transparent;
+        transition:color .2s,border-color .2s,background .2s;
+    }
+    nav a:hover{color:var(--fg);border-color:var(--border);background:rgba(255,255,255,.04)}
+
+    .hero{padding:56px 0 40px}
+
+    .eyebrow{
+        display:inline-flex;align-items:center;gap:8px;
+        font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+        color:var(--accent);background:var(--accent-soft);
+        border:1px solid rgba(229,9,20,.28);border-radius:999px;padding:6px 14px;
+    }
+
+    h1{
+        font-size:clamp(34px,5.6vw,60px);line-height:1.08;letter-spacing:-.02em;
+        margin:22px 0 18px;font-weight:800;
+    }
+    h1 em{font-style:normal;color:var(--accent)}
+
+    .lead{max-width:720px;color:var(--muted);font-size:clamp(15px,1.5vw,18px)}
+
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 0}
+
+    .btn{
+        display:inline-flex;align-items:center;gap:9px;
+        padding:13px 22px;border-radius:12px;text-decoration:none;
+        font-weight:650;font-size:15px;letter-spacing:.01em;
+        border:1px solid var(--border);color:var(--fg);background:rgba(255,255,255,.05);
+        transition:transform .18s,background .18s,border-color .18s,box-shadow .18s;
+    }
+    .btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.09)}
+    .btn--primary{
+        background:linear-gradient(135deg,var(--accent),var(--accent-2));
+        border-color:transparent;color:#fff;
+        box-shadow:0 14px 34px rgba(229,9,20,.3);
+    }
+    .btn--primary:hover{box-shadow:0 18px 42px rgba(229,9,20,.42)}
+
+    .install{
+        margin:8px 0 60px;padding:22px;border-radius:var(--radius);
+        background:linear-gradient(180deg,var(--card),rgba(19,19,27,.6));
+        border:1px solid var(--border);
+    }
+    .install h3{margin:0 0 4px;font-size:15px;letter-spacing:.01em}
+    .install p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+
+    .urlrow{
+        display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    }
+    code.url{
+        flex:1 1 320px;min-width:0;
+        font-family:"SFMono-Regular",ui-monospace,Consolas,"Liberation Mono",monospace;
+        font-size:13px;color:var(--fg);
+        background:rgba(0,0,0,.45);border:1px solid var(--border);
+        border-radius:11px;padding:12px 14px;
+        overflow-x:auto;white-space:nowrap;
+    }
+    .copy{
+        cursor:pointer;border:1px solid var(--border);border-radius:11px;
+        background:rgba(255,255,255,.06);color:var(--fg);
+        font:inherit;font-size:14px;font-weight:600;padding:12px 18px;
+        transition:background .18s;
+    }
+    .copy:hover{background:rgba(255,255,255,.12)}
+    .copy.done{background:var(--accent);border-color:transparent}
+
+    h2{
+        font-size:clamp(22px,2.6vw,30px);letter-spacing:-.01em;
+        margin:0 0 8px;font-weight:750;
+    }
+    .section-sub{color:var(--muted);margin:0 0 26px;font-size:15px}
+
+    .grid{
+        display:grid;gap:16px;margin-bottom:64px;
+        grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    }
+
+    .card{
+        padding:22px;border-radius:var(--radius);
+        background:linear-gradient(180deg,var(--card),rgba(19,19,27,.55));
+        border:1px solid var(--border);
+        transition:transform .2s,border-color .2s;
+    }
+    .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22)}
+    .card h4{margin:0 0 8px;font-size:15.5px;letter-spacing:.01em}
+    .card p{margin:0;color:var(--muted);font-size:13.8px}
+
+    .ico{
+        width:34px;height:34px;border-radius:10px;margin-bottom:14px;
+        display:grid;place-items:center;font-size:16px;
+        background:var(--accent-soft);border:1px solid rgba(229,9,20,.3);
+    }
+
+    .split{
+        display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+        margin-bottom:64px;
+    }
+    .split h3{margin:0 0 10px;font-size:18px}
+    .split p{color:var(--muted);font-size:14.5px}
+    .split ul{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}
+    .split li{margin:5px 0}
+    .split li b{color:var(--fg);font-weight:600}
+
+    pre{
+        background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:12px;
+        padding:16px;overflow-x:auto;font-size:13px;
+        font-family:"SFMono-Regular",ui-monospace,Consolas,"Liberation Mono",monospace;
+        color:#d7d9de;
+    }
+    pre .c{color:#6f7683}
+    pre .k{color:var(--accent)}
+
+    footer{
+        border-top:1px solid var(--border);margin-top:24px;padding:26px 0 44px;
+        color:var(--muted);font-size:13.5px;
+        display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    }
+    footer a{color:var(--muted)}
+
+    @media(max-width:560px){
+        header{flex-direction:column;align-items:flex-start}
+        .hero{padding:34px 0 26px}
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+    <header>
+        <a class="brand" href="./">
+            <div class="mark">VP</div>
+            <div>
+                <b>Vision Player</b>
+                <span>внутренний плеер для Lampa</span>
+            </div>
+        </a>
+        <nav>
+            <a href="#features">Возможности</a>
+            <a href="#gateway">Шлюз</a>
+            <a href="https://github.com/iHanatos/vision-player" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <span class="eyebrow">DTS · TrueHD · Dolby Vision</span>
+        <h1>Кинотеатр на любом телевизоре.<br><em>Даже на LG G5 OLED 2016.</em></h1>
+        <p class="lead">
+            Плагин для Lampa перехватывает воспроизведение, проверяет, тянет ли телевизор
+            исходный кодек, и при необходимости включает транскодирование через шлюз.
+            Штатный плеер Lampa при этом полностью сохраняется.
+        </p>
+        <div class="actions">
+            <a class="btn btn--primary" href="#install">Установить в Lampa</a>
+            <a class="btn" href="https://github.com/iHanatos/vision-player" target="_blank" rel="noopener">Исходники на GitHub</a>
+        </div>
+    </section>
+
+    <section class="install" id="install">
+        <h3>Установка плагина</h3>
+        <p>Настройки → Расширения → Добавить плагин → вставьте ссылку.</p>
+        <div class="urlrow">
+            <code class="url" id="plugurl">https://ihanatos.github.io/vision-player/vision-player.js</code>
+            <button class="copy" data-target="plugurl">Скопировать</button>
+        </div>
+    </section>
+
+    <h2 id="features">Что умеет</h2>
+    <p class="section-sub">Всё, что делает встроенный плеер Lampa, — плюс то, чего в нём нет.</p>
+
+    <div class="grid">
+        <div class="card">
+            <div class="ico">🔊</div>
+            <h4>Транскодирование</h4>
+                        <p>DTS, DTS-HD, TrueHD, Dolby Atmos и Dolby Vision приводятся к тому, что телевизор умеет: H.264/HEVC, AAC/AC3/EAC3, стерео или 5.1.</p>
+        </div>
+        <div class="card">
+            <div class="ico">✨</div>
+            <h4>Dolby Vision и HDR</h4>
+            <p>Профили DV 5, 7 и 8 определяются на шлюзе и переводятся в HDR10 или SDR с корректной тональной картой.</p>
+        </div>
+        <div class="card">
+            <div class="ico">📝</div>
+            <h4>Субтитры</h4>
+            <p>Собственный рендер: SRT, VTT, ASS, SSA, SMI, оформление ASS, сдвиг времени, свой шрифт, цвет и обводка.</p>
+        </div>
+        <div class="card">
+            <div class="ico">🎚</div>
+            <h4>Звук</h4>
+            <p>Нормализация громкости через WebAudio и на шлюзе, плюс десятиполосный эквалайзер.</p>
+        </div>
+        <div class="card">
+            <div class="ico">🧲</div>
+            <h4>Торренты</h4>
+            <p>TorrServer в обоих режимах, выбор аудиодорожки и перемотка работают ровно так же, как в родном плеере Lampa.</p>
+        </div>
+        <div class="card">
+            <div class="ico">🎨</div>
+            <h4>Дизайны плеера</h4>
+            <p>Несколько скинов поверх штатных CSS-классов Lampa: DOM приложения не меняется, все функции сохраняются.</p>
+        </div>
+    </div>
+
+    <section id="gateway" class="split">
+        <div>
+            <h3>Шлюз</h3>
+            <p>Транскодирование выполняет Node.js-сервис с FFmpeg. Он живёт на компьютере или NAS в той же сети, что и телевизор.</p>
+            <pre><span class="c"># запуск</span>
+cd server &amp;&amp; node server.js
+
+<span class="c"># проверка</span>
+curl http://127.0.0.1:8090/lv/health</pre>
+        </div>
+        <div>
+            <h3>Поддерживаемые профили</h3>
+            <ul>
+                <li><b>LG G5 OLED</b> (webOS 3.0, 2016) — H.264 до 1080p60, стерео, только SDR</li>
+                <li><b>LG webOS 3.x–4.x</b> — HEVC Main/Main10, HDR10 частично</li>
+                <li><b>LG webOS 22+</b> — HEVC Main10 2160p, DV passthrough</li>
+                <li><b>Samsung Tizen</b> — HEVC Main до 1080p</li>
+                <li><b>Свой профиль</b> — задаётся вручную</li>
+            </ul>
+            <p style="margin-top:14px">
+                Профиль <b>Авто</b> подбирается по реальным возможностям браузера
+                (<code>canPlayType</code>), а не по названию модели.
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <span>Vision Player — плагин для Lampa. Репозиторий открытый, MIT-подобная лицензия.</span>
+        <span><a href="https://github.com/iHanatos/vision-player" target="_blank" rel="noopener">github.com/iHanatos/vision-player</a></span>
+    </footer>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+        var el = document.getElementById(btn.dataset.target)
+        var text = el ? el.textContent.trim() : ''
+
+        var done = function(){
+            var old = btn.textContent
+            btn.textContent = 'Скопировано'
+            btn.classList.add('done')
+            setTimeout(function(){ btn.textContent = old; btn.classList.remove('done') }, 1600)
+        }
+
+        if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done) })
+        }
+        else fallback(text, done)
+    })
+})
+
+function fallback(text, done){
+    var ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    try{ document.execCommand('copy'); done() }catch(e){}
+    document.body.removeChild(ta)
+}
+</script>
+</body>
+</html>

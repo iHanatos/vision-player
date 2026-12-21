@@ -10,7 +10,7 @@
  */
 
 import { build, context } from 'esbuild'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -60,6 +60,13 @@ async function run(){
     if(!/Lampa\./.test(out)){
         console.error('ОШИБКА: в сборке нет подстроки "Lampa." — Lampa посчитает файл нерабочим плагином.')
         process.exit(1)
+    }
+
+    // Лендинг GitHub Pages кладём рядом с плагином: site/index.html -> dist/index.html
+    let siteFile = join(root, 'site', 'index.html')
+
+    if(existsSync(siteFile)){
+        copyFileSync(siteFile, join(root, 'dist', 'index.html'))
     }
 
     console.log(`Vision Player: сборка готова — dist/vision-player.js (${size} КБ)`)

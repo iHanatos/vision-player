@@ -137,17 +137,36 @@ docker run -d --name vision-player -p 8090:8090 -v /path/to/media:/media vision-
 
 ### 2. Плагин на телевизоре
 
-1. Соберите плагин: `npm install && npm run build` → `dist/vision-player.js`.
-2. Раздайте файл по HTTPS (например, GitHub Pages, nginx, любой статический хостинг).
-   Домены `lipp.xyz`, `llpp.xyz`, `scabrum.github.io`, `bylampa.github.io`, `tinyurl.com`
-   и `t.me` вшиты в чёрный список Lampa — их использовать нельзя.
-3. В Lampa: **Настройки → Расширения → Добавить плагин** → вставьте URL файла.
-4. Откройте **Настройки → Vision Player**, укажите адрес шлюза
+Готовый файл уже разложен на GitHub Pages — собирать ничего не нужно:
+
+| Ссылка | Когда использовать |
+|---|---|
+| `https://ihanatos.github.io/vision-player/vision-player.js` | основная — пересобирается и обновляется при каждом коммите |
+| `https://raw.githubusercontent.com/iHanatos/vision-player/main/dist/vision-player.js` | запасная, если Pages недоступен |
+
+1. В Lampa: **Настройки → Расширения → Добавить плагин** → вставьте одну из ссылок.
+2. Откройте **Настройки → Vision Player**, укажите адрес шлюза
    (например `http://192.168.1.10:8090`) и сохраните.
-5. Нажмите **Проверить шлюз** — должен ответить `ok: true`.
+3. Нажмите **Проверить шлюз** — должен ответить `ok: true`.
+
+Свою сборку поставить тоже можно: `npm install && npm run build` → `dist/vision-player.js`,
+дальше раздать файл по HTTPS (своим доменом, nginx, любым статическим хостингом).
+Домены `lipp.xyz`, `llpp.xyz`, `scabrum.github.io`, `bylampa.github.io`, `tinyurl.com`
+и `t.me` вшиты в чёрный список Lampa — их использовать нельзя.
 
 > ВАЖНО: Lampa проверяет загруженный файл на подстроку `Lampa.` — поэтому сборка
 > намеренно не минифицируется.
+
+---
+
+## GitHub
+
+Репозиторий: **[github.com/iHanatos/vision-player](https://github.com/iHanatos/vision-player)** (открытый).
+
+* `src/` — исходники плагина, `server/` — шлюз, `dist/vision-player.js` — готовый файл.
+* `.github/workflows/pages.yml` — сборка и публикация на GitHub Pages при каждом коммите
+  в `main` (сборка → автотесты → деплой).
+* Шлюз разворачивается отдельно: `server/Dockerfile` или `node server/server.js`.
 
 ---
 

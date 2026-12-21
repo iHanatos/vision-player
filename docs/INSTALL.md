@@ -93,9 +93,15 @@ grep -c "Lampa\." dist/vision-player.js     # должно быть > 0
 Нужен HTTPS (или HTTP, если Lampa открыт в браузере с ТВ по локальной сети без TLS —
 но HTTPS надёжнее).
 
-Варианты:
+**Готовый вариант (уже настроен):**
 
-* **GitHub Pages** — положить `dist/vision-player.js` в репозиторий и включить Pages.
+* `https://ihanatos.github.io/vision-player/vision-player.js` — GitHub Pages, файл
+  пересобирается и публикуется при каждом коммите в `main`.
+* `https://raw.githubusercontent.com/iHanatos/vision-player/main/dist/vision-player.js` —
+  запасная ссылка напрямую из репозитория.
+
+Свои варианты:
+
 * **nginx** на своём сервере:
 
 ```nginx
