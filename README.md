@@ -103,6 +103,9 @@ with status.
 * The same `/lv/*` contract as the server gateway: the plugin does not care where the
   gateway runs.
 
+**Download APK:** [vision-player-gateway.apk](https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk)
+(~3.3 MB, debug-signed, installable on Android TV 5.0+).
+
 App sources and build instructions: [`android/`](android/README.md).
 
 ### Option 2. Node.js gateway on a PC or NAS
@@ -211,9 +214,9 @@ same box.
 | **Samsung Orsay / LG NetCast** (old TVs) | requires a very old JS engine | Not supported — needs Chromium 55+ |
 
 The plugin logic is covered by automated tests (`test/run-tests.mjs`, 58 checks).
-The Android gateway sources passed static checks only: the APK has not been compiled
-in this environment (no Android SDK/JDK) and awaits a device test. Other browser
-platforms use the same standard HTTP path and have not been physically tested.
+The Android gateway APK is built (Gradle 8.5, SDK 34, JDK 17) and attached to the
+release, but has not been run on a real TV box yet. Other browser platforms use the
+same standard HTTP path and have not been physically tested.
 
 ## Limitations
 
@@ -286,7 +289,7 @@ Full details: [CHANGELOG.md](CHANGELOG.md).
 - [`dist/vision-player.js`](dist/vision-player.js) — ready plugin (installed into Lampa by URL).
 - [`src/`](src) — plugin sources (ES modules).
 - [`server/`](server) — Node.js transcoding gateway, zero dependencies.
-- [`android/`](android/README.md) — gateway app for Android TV / TV boxes.
+- [`android/`](android/README.md) — gateway app for Android TV / TV boxes; prebuilt APK: [vision-player-gateway.apk](https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk).
 - [`assets/`](assets) — cover and icons.
 - [`docs/`](docs) — API contracts and instructions.
 - [`test/`](test) — plugin and gateway tests.

@@ -479,8 +479,10 @@ object Plan {
         videoCodec = videoArgs.first
 
         if (fpsArgs.isNotEmpty()) {
-            videoArgs = videoArgs.second + fpsArgs
+            videoArgs = Pair(videoArgs.first, videoArgs.second + fpsArgs)
         }
+
+        val videoCodecArgs = videoArgs.second.toMutableList()
 
         // Выравнивание ключевых кадров по длине сегмента: иначе HLS-сегменты
         // получаются длиннее hls_time (муксер режет только по ключевым кадрам).
@@ -489,12 +491,12 @@ object Plan {
             val frames = fpsValue
             if (frames != null && frames > 0) {
                 val gop = maxOf(1, Math.round(frames * segmentSeconds).toInt())
-                videoArgs = videoArgs + listOf("-g", gop.toString())
+                videoCodecArgs.addAll(listOf("-g", gop.toString()))
             }
-            videoArgs = videoArgs + listOf(
+            videoCodecArgs.addAll(listOf(
                 "-force_key_frames",
                 "expr:gte(t,n_forced*$segmentSeconds)"
-            )
+            ))
         }
 
         if (videoCodec == "copy") {
@@ -593,9 +595,9 @@ object Plan {
             inputHeaders = context.headers,
             startOffset = context.startOffset,
             maps = maps,
-            videoCodecArgs = videoArgs,
+            videoCodecArgs = videoCodecArgs,
             videoFilter = videoFilter,
-            audioCodecArgs = audioArgs.first,
+            audioCodecArgs = audioArgs.second,
             audioFilter = audioArgs.third,
             subtitle = SubtitleOps(
                 mode = t.subtitles.mode,
@@ -615,7 +617,7 @@ object Plan {
             resolution = resolutionLabel,
             fps = fpsValue,
             hdrOut = hdrOut,
-            audioCodec = audioArgs.second,
+            audioCodec = audioArgs.first,
             audioChannels = t.audio.channels,
             normalize = audioArgs.third != null,
             dvConversion = dvConversion,

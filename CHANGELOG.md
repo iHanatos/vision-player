@@ -14,7 +14,7 @@ First public release / Первый публичный релиз.
 * Sound: gateway `loudnorm` / `dynaudnorm`, in-player WebAudio normalisation and a 10-band equalizer.
 * Six player skins (Vision, Neon, Minimal, Cinema, Retro, Anime).
 * TorrServer support (gstreamer and progressive modes), audio track selection, session restart with `-ss` on seek outside the HLS window.
-* **Android TV gateway app** (`android/`): foreground service, auto-start, notification controls, same `/lv/*` HTTP contract and CORS, FFmpeg location and download, settings screen.
+* **Android TV gateway app** (`android/`): foreground service, auto-start, notification controls, same `/lv/*` HTTP contract and CORS, FFmpeg location and download, settings screen. A prebuilt debug-signed APK (`vision-player-gateway.apk`, ~3.3 MB, Android 5.0+) is attached to the v1.0 release.
 * Plugin auto-detects the local gateway at `http://127.0.0.1:8090` when no gateway URL is configured.
 * Diagnostics screen and player HUD; Node.js gateway with MPEG-TS HLS segments.
 

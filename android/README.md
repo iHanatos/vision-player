@@ -15,6 +15,16 @@
 HLS-поток обратно в Lampa
 ```
 
+## Готовый APK
+
+Скачайте файл из релиза:
+[**vision-player-gateway.apk**](https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk)
+(~3.3 МБ, debug-подпись, Android 5.0+ / `minSdk 21`).
+
+Сборка: Gradle 8.5, Android Gradle Plugin 8.2.2, Kotlin 1.9.22, `compileSdk 34`,
+JDK 17. APK подписан debug-ключом и проверен `apksigner verify`; на реальной
+приставке ещё не запускался.
+
 ## Что умеет
 
 * **Постоянная работа.** Foreground-служба с уведомлением (порт, число сессий),
@@ -59,7 +69,8 @@ APK появится в `android/app/build/outputs/apk/`.
 
 ## Установка на приставку
 
-1. Соберите APK (см. выше).
+1. Скачайте готовый APK из [релиза](https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk)
+   или соберите свой (см. «Сборка»).
 2. Установите его на приставку: через `adb install app-debug.apk`, флешку или
    файловый менеджер.
 3. Запустите **Vision Player Gateway** и нажмите **Старт шлюза** (или просто
@@ -113,8 +124,9 @@ HDR10/HLG и Dolby Vision 5/7/8, но **не декодирует DTS и TrueHD*
 * Шлюз слушает `0.0.0.0` — держите его в доверенной локальной сети и при
   желании задайте токен `X-LV-Token` (тогда тот же токен укажите в настройках
   плагина).
-* Сборка проверена только статически в этом репозитории (Android SDK/JDK в
-  среде разработки отсутствуют); при первом запуске Gradle может запросить
+* APK собран в этом репозитории (Gradle 8.5, Android Gradle Plugin 8.2.2,
+  `compileSdk 34`, JDK 17) и прошёл `apksigner verify`, но на реальной
+  приставке ещё не запускался; при первом запуске Gradle может запросить
   докачать зависимости.
 
 ## Структура

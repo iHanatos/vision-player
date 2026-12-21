@@ -103,6 +103,9 @@ Android TV / ТВ-приставку и **всегда работает**: foreg
   [`android/README.md`](android/README.md)).
 * Тот же контракт `/lv/*`, что и у серверного шлюза: плагин не различает, где работает шлюз.
 
+**Скачать APK:** [vision-player-gateway.apk](https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk)
+(~3.3 МБ, debug-подпись, ставится на Android TV 5.0+).
+
 Исходники приложения — в папке [`android/`](android/README.md).
 
 ### Вариант 2. Node.js-шлюз на компьютере или NAS
@@ -216,9 +219,9 @@ Lampa грузит HLS (hls.js или нативно)
 | **Samsung Orsay / LG NetCast** (старые ТВ) | нужен очень старый движок JS | Не поддерживается — нужен Chromium 55+ |
 
 Логика плагина покрыта автотестами (`test/run-tests.mjs`, 58 проверок).
-Исходники Android-шлюза прошли только статическую проверку: APK в этой среде не
-собирался (нет Android SDK/JDK) и ждёт проверки на устройстве. Остальные браузерные
-платформы идут по тому же стандартному пути HTTP и физически не тестировались.
+APK Android-шлюза собран (Gradle 8.5, SDK 34, JDK 17) и приложен к релизу, но на
+реальной приставке ещё не запускался. Остальные браузерные платформы идут по тому
+же стандартному пути HTTP и физически не тестировались.
 
 ## Ограничения
 
@@ -292,7 +295,7 @@ Vision Player бесплатен: устанавливайте, использу
 - [`dist/vision-player.js`](dist/vision-player.js) — готовый плагин (ставится в Lampa по ссылке).
 - [`src/`](src) — исходники плагина (ES-модули).
 - [`server/`](server) — Node.js-шлюз транскодирования, без зависимостей.
-- [`android/`](android/README.md) — приложение-шлюз для Android TV / ТВ-приставок.
+- [`android/`](android/README.md) — приложение-шлюз для Android TV / ТВ-приставок; готовый APK: [vision-player-gateway.apk](https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk).
 - [`assets/`](assets) — обложка и иконки.
 - [`docs/`](docs) — контракты API, инструкции и скриншоты.
 - [`test/`](test) — автотесты плагина и шлюза.

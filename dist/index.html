@@ -266,13 +266,17 @@
         <div>
             <h3>Шлюз</h3>
             <p>Транскодирование выполняет либо приложение Vision Player Gateway на Android TV / ТВ-приставке (работает постоянно, автозапуск, плагин находит его по <code>127.0.0.1:8090</code>), либо Node.js-сервис с FFmpeg на компьютере или NAS. Контракт <code>/lv/*</code> у них одинаковый.</p>
+            <p style="margin-top:14px">
+                <a class="btn btn--primary" href="https://github.com/iHanatos/vision-player/releases/latest/download/vision-player-gateway.apk" target="_blank" rel="noopener">Скачать APK шлюза</a>
+                <span style="color:var(--muted);font-size:14px;margin-left:10px">~3,3 МБ · Android 5.0+ · debug-подпись</span>
+            </p>
             <pre><span class="c"># Node.js-шлюз</span>
 cd server &amp;&amp; node server.js
 
 <span class="c"># проверка</span>
 curl http://127.0.0.1:8090/lv/health
 
-<span class="c"># Android-приложение (исходники)</span>
+<span class="c"># Android-приложение (сборка из исходников)</span>
 cd android &amp;&amp; ./gradlew assembleDebug</pre>
         </div>
         <div>
