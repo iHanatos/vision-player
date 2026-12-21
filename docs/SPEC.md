@@ -81,9 +81,12 @@ export default {
 | `enabled` | bool | `true` | Плагин вообще включён |
 | `debug` | bool | `false` | Подробный лог |
 | `gateway_url` | string | `''` | Адрес шлюза, напр. `http://192.168.1.10:8090` |
+| `gateway_local_url` | string | `'http://127.0.0.1:8090'` | Адрес локального шлюза (приложение на приставке) |
+| `gateway_auto_local` | bool | `true` | Искать локальный шлюз автоматически, если `gateway_url` пуст |
 | `gateway_token` | string | `''` | Токен доступа к шлюзу (если включён на шлюзе) |
+| `torrserver_gateway_host` | string | `''` | Подмена схемы/хоста TorrServer для шлюза (из другой сети) |
 | `mode` | string | `'auto'` | `auto` \| `native` \| `transcode` — режим работы |
-| `device_profile` | string | `'auto'` | `auto` \| `lg_g5` \| `lg_webos_2018` \| `lg_webos_2021` \| `samsung_tizen` \| `generic_safe` \| `custom` |
+| `device_profile` | string | `'auto'` | `auto` \| `lg_g5_oled` \| `lg_webos_2021` \| `lg_webos_2018` \| `lg_webos_3x` \| `android_tv` \| `samsung_tizen` \| `generic_safe` \| `custom` |
 | `custom_video_codec` | string | `'h264'` | Кодек видео для custom-профиля |
 | `custom_max_height` | string | `'1080p'` | Потолок разрешения для custom |
 | `custom_audio_codec` | string | `'aac'` | Кодек аудио |
@@ -160,9 +163,11 @@ export default {
 
 Профили:
 
-- `lg_g5` — LG G5 OLED (webOS 3.0, 2016): H.264 High, максимум 1080p60, AAC/AC3, **только SDR**, без DV.
-- `lg_webos_2018` — webOS 3.x–4.x: HEVC Main/Main10 до 1080p, AAC/AC3/EAC3, HDR10 частично, DV нет.
-- `lg_webos_2021` — webOS 22+: HEVC Main10 до 2160p, AC3/EAC3, HDR10, DV passthrough (P5/P8.1).
+- `lg_g5_oled` — LG G5 OLED (2025, webOS 25): HEVC Main10 4K, HDR10/HLG и Dolby Vision 5/7/8 нативно, AAC/AC3/EAC3; **DTS и TrueHD не декодируются** — шлюз нужен только для звука.
+- `lg_webos_2021` — webOS 22/23 (2021–2024): HEVC Main10 до 2160p, AAC/AC3/EAC3, HDR10, DV passthrough (P5/P8.1).
+- `lg_webos_2018` — webOS 3.x–4.x (2017–2018): HEVC Main/Main10 до 1080p, AAC/AC3/EAC3, HDR10 частично, DV нет.
+- `lg_webos_3x` — webOS 3.x (2016, старые ТВ): H.264 High 1080p60, AAC/AC3 стерео, только SDR.
+- `android_tv` — Android TV / ТВ-приставка: HEVC Main10 4K, AAC/AC3/EAC3/DTS/FLAC/Opus; локальный шлюз на приставке (`http://127.0.0.1:8090`).
 - `samsung_tizen` — Tizen: H.264/HEVC до 1080p, AAC/AC3/EAC3, HDR10 частично.
 - `generic_safe` — H.264 720p, AAC stereo, SDR. Работает везде.
 - `custom` — берётся из настроек плагина.

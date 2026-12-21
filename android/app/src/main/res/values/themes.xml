@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тёмная тема приложения: шлюз обычно запускают на ТВ-приставке. -->
+    <style name="Theme.VisionGateway" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/vg_primary</item>
+        <item name="colorPrimaryDark">@color/vg_primary_dark</item>
+        <item name="colorAccent">@color/vg_accent</item>
+        <item name="android:windowBackground">@color/vg_background</item>
+        <item name="android:textColorPrimary">@color/vg_text</item>
+        <item name="android:textColorSecondary">@color/vg_text_dim</item>
+    </style>
+
+    <style name="VisionSectionTitle">
+        <item name="android:textColor">@color/vg_accent</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <style name="VisionRowLabel">
+        <item name="android:textColor">@color/vg_text_dim</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="VisionRowValue">
+        <item name="android:textColor">@color/vg_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:paddingBottom">2dp</item>
+    </style>
+</resources>

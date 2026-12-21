@@ -150,9 +150,13 @@ function load(url, opts){
     }
 
     setState('probing', { url: url })
-    return probeSource(url).then(probe=>{
+
+    // Шлюз мог быть не указан в настройках — пробуем найти локальный
+    // (приложение Vision Player Gateway на этой же приставке)
+    return Client.ensureBase().then(()=>probeSource(url)).then(probe=>{
         let decision = Policy.decide({
             url: url,
+            caps: caps,
             capabilities: caps,
             profile: profile,
             settings: settings,

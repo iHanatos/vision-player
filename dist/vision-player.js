@@ -46,6 +46,8 @@
     debug: false,
     // шлюз транскодирования
     gateway_url: "",
+    gateway_local_url: "http://127.0.0.1:8090",
+    gateway_auto_local: true,
     gateway_token: "",
     torrserver_gateway_host: "",
     // торренты
@@ -298,6 +300,16 @@
       en: "Gateway address",
       uk: "Адреса шлюзу"
     },
+    lampa_vision_param_gateway_local_url: {
+      ru: "Локальный шлюз (приложение на приставке)",
+      en: "Local gateway (app on the box)",
+      uk: "Локальний шлюз (застосунок на приставці)"
+    },
+    lampa_vision_param_gateway_auto_local: {
+      ru: "Искать шлюз на этой приставке автоматически",
+      en: "Look for the gateway on this device automatically",
+      uk: "Шукати шлюз на цій приставці автоматично"
+    },
     lampa_vision_param_gateway_token: {
       ru: "Токен шлюза",
       en: "Gateway token",
@@ -545,6 +557,16 @@
       en: "Set the gateway address in Lampa Vision settings",
       uk: "Вкажіть адресу шлюзу в налаштуваннях Lampa Vision"
     },
+    lampa_vision_toast_local_ok: {
+      ru: "Локальный шлюз найден: {url}",
+      en: "Local gateway found: {url}",
+      uk: "Локальний шлюз знайдено: {url}"
+    },
+    lampa_vision_toast_local_fail: {
+      ru: "Локальный шлюз не отвечает: {url}",
+      en: "Local gateway is not responding: {url}",
+      uk: "Локальний шлюз не відповідає: {url}"
+    },
     lampa_vision_toast_skin: {
       ru: "Дизайн: {skin}",
       en: "Design: {skin}",
@@ -622,20 +644,30 @@
       uk: "недоступно"
     },
     // профили устройств
-    lampa_vision_profile_lg_g5: {
-      ru: "LG G5 OLED (webOS 3.0)",
-      en: "LG G5 OLED (webOS 3.0)",
-      uk: "LG G5 OLED (webOS 3.0)"
+    lampa_vision_profile_lg_g5_oled: {
+      ru: "LG G5 OLED (2025, webOS 25)",
+      en: "LG G5 OLED (2025, webOS 25)",
+      uk: "LG G5 OLED (2025, webOS 25)"
+    },
+    lampa_vision_profile_lg_webos_2021: {
+      ru: "LG webOS 22/23 (2021–2024)",
+      en: "LG webOS 22/23 (2021–2024)",
+      uk: "LG webOS 22/23 (2021–2024)"
     },
     lampa_vision_profile_lg_webos_2018: {
       ru: "LG webOS 3.x–4.x",
       en: "LG webOS 3.x–4.x",
       uk: "LG webOS 3.x–4.x"
     },
-    lampa_vision_profile_lg_webos_2021: {
-      ru: "LG webOS 22+",
-      en: "LG webOS 22+",
-      uk: "LG webOS 22+"
+    lampa_vision_profile_lg_webos_3x: {
+      ru: "LG webOS 3.x (2016)",
+      en: "LG webOS 3.x (2016)",
+      uk: "LG webOS 3.x (2016)"
+    },
+    lampa_vision_profile_android_tv: {
+      ru: "Android TV / ТВ-приставка",
+      en: "Android TV / TV box",
+      uk: "Android TV / ТВ-приставка"
     },
     lampa_vision_profile_samsung_tizen: {
       ru: "Samsung Tizen",
@@ -744,13 +776,17 @@
     return result;
   }
   function request(method, path, body, timeout) {
+    return requestAt(base, method, path, body, timeout);
+  }
+  function requestAt(baseUrl, method, path, body, timeout) {
     return new Promise((resolve, reject) => {
-      if (!isConfigured()) {
+      let target = trim(baseUrl);
+      if (!target) {
         reject(new Error("gateway_not_configured"));
         return;
       }
       let xhr2 = new XMLHttpRequest();
-      let url = base + path;
+      let url = target + path;
       xhr2.open(method, url, true);
       xhr2.timeout = timeout || TIMEOUT;
       let responseHeaders = headers();
@@ -811,11 +847,44 @@
     if (!isConfigured() || !sessionId2) return "";
     return base + "/lv/session/" + encodeURIComponent(sessionId2) + "/playlist.m3u8";
   }
+  function healthAt(url, timeout) {
+    return requestAt(url, "GET", "/lv/health", void 0, timeout || 5e3);
+  }
+  var localPromise = null;
+  function localUrl() {
+    return settings_default.getStr("gateway_local_url") || "";
+  }
+  function probeLocal() {
+    let url = localUrl();
+    if (!url) return Promise.reject(new Error("no_local_url"));
+    return healthAt(url, 4e3).then((data) => {
+      if (data && data.ok) setBase(url);
+      return { url, ok: !!(data && data.ok), data };
+    });
+  }
+  function ensureBase() {
+    if (isConfigured()) return Promise.resolve(base);
+    if (localPromise) return localPromise;
+    if (!settings_default.getBool("gateway_auto_local")) return Promise.resolve("");
+    localPromise = probeLocal().then((result) => {
+      if (result.ok) log_default.log("local gateway found:", result.url);
+      else localPromise = null;
+      return base;
+    }).catch(() => {
+      localPromise = null;
+      return base;
+    });
+    return localPromise;
+  }
   var client_default = {
     setBase,
     getBase,
     isConfigured,
     health,
+    healthAt,
+    probeLocal,
+    ensureBase,
+    localUrl,
     probe,
     startSession,
     status,
@@ -965,7 +1034,9 @@
     let name = heightName(height);
     return name === "source" ? "1080p" : name;
   }
-  function buildTarget(profile, probe3) {
+  function buildTarget(profile, probe3, options) {
+    options = options || {};
+    let audioOnly = !!options.audioOnly;
     let settings = settings_default.all();
     let codec = profile.video.codec || "h264";
     let maxHeight = profile.video.maxHeight || 1080;
@@ -1012,11 +1083,16 @@
     };
     if (probe3 && probe3.video) {
       let sourceHeight = probe3.video.height || 0;
-      if (sourceHeight && sourceHeight < maxHeight) {
+      let sourceCodec = probe3.video.codec_name || "";
+      let hdrType = probe3.video.hdr && probe3.video.hdr.type || "sdr";
+      if (!audioOnly && sourceHeight && sourceHeight < maxHeight) {
         target.video.resolution = heightName(sourceHeight);
       }
-      let sourceCodec = probe3.video.codec_name || "";
-      if (sourceCodec === codec && !probe3.video.hdr) {
+      if (audioOnly) {
+        let canCopy = sourceCodec === codec || sourceCodec === "hevc" || sourceCodec === "h264";
+        if (hdrType !== "sdr" && hdrMode !== "keep") canCopy = false;
+        if (canCopy) target.video.codec = "copy";
+      } else if (sourceCodec === codec && (!probe3.video.hdr || hdrMode === "keep")) {
         target.video.codec = "copy";
       }
       if (probe3.audio && probe3.audio.length) {
@@ -1028,41 +1104,66 @@
     }
     return target;
   }
-  function canPlayNative(profile, probe3) {
+  var CAPS_AUDIO = {
+    aac: "aac",
+    ac3: "ac3",
+    eac3: "eac3",
+    dts: "dts",
+    dtshd: "dts",
+    flac: "flac",
+    opus: "opus"
+  };
+  function canPlayVideo(profile, probe3) {
     if (!probe3 || !probe3.video) return true;
     let video = probe3.video;
     let codec = video.codec_name || "";
+    let height = video.height || 0;
+    let hevc = /hevc/.test(profile.video.codec || "");
+    let h264 = /h264/.test(profile.video.codec || "") || hevc;
     if (codec === "h264") {
-      if (!profile.video.codec.match(/h264/)) return false;
+      if (!h264) return false;
     } else if (codec === "hevc") {
-      if (!profile.video.codec.match(/hevc/)) return false;
+      if (!hevc) return false;
       let ten = /10/.test(video.profile || "") || /10/.test(video.pix_fmt || "");
       if (ten && profile.video.profile === "main") return false;
     } else if (codec === "vp9") {
-      if (profile.id !== "generic_safe" && profile.video.codec !== "hevc") return false;
-    } else if (codec && codec !== "av1") {
+      if (!hevc && profile.id !== "generic_safe") return false;
+    } else if (codec === "av1") {
+      if (!profile.video.av1) return false;
+    } else if (codec) {
       return false;
     }
-    if (probe3.audio && probe3.audio.length) {
-      let audio = probe3.audio[0];
-      let audioCodec = audio.codec_name || "";
-      let unsupported = ["dts", "dtshd", "truehd", "mlp", "flac", "opus", "pcm_s16le", "pcm_s24le", "vorbis", "wmav2"].indexOf(audioCodec) >= 0;
-      if (unsupported) return false;
-      if (audioCodec === "ac3" && !profile.audio.allowAc3) return false;
-      if (audioCodec === "eac3" && !profile.audio.allowEac3) return false;
-      let channels = audio.channels || 2;
-      if (channels > (profile.audio.channels || 2) && !profile.audio.allowAc3) return false;
+    if (height && height > (profile.video.maxHeight || 0)) {
+      if (!hevc || profile.video.profile !== "main10") return false;
     }
     let hdr = video.hdr || {};
-    if (hdr.type === "dolby_vision" && profile.hdr.mode === "sdr") return false;
+    if (hdr.type === "dolby_vision" && (profile.hdr.mode === "sdr" || profile.hdr.dolbyVision === false)) return false;
     if (hdr.type === "hdr10" && profile.hdr.mode === "sdr") return false;
     if (hdr.type === "hlg" && profile.hdr.mode === "sdr") return false;
+    return true;
+  }
+  function canPlayAudio(profile, probe3, caps) {
+    if (!probe3 || !probe3.audio || !probe3.audio.length) return true;
+    let audio = probe3.audio[0];
+    let codec = audio.codec_name || "";
+    if (!codec) return true;
+    let list2 = profile.audio && profile.audio.codecs || [];
+    if (list2.indexOf(codec) >= 0) return true;
+    if (codec === "truehd" || codec === "mlp") return false;
+    let flag = CAPS_AUDIO[codec];
+    if (flag && caps && caps[flag]) return true;
+    return false;
+  }
+  function canPlayNative(profile, probe3, caps) {
+    if (!canPlayVideo(profile, probe3)) return false;
+    if (!canPlayAudio(profile, probe3, caps)) return false;
     return true;
   }
   function decide(ctx) {
     let settings = ctx.settings || settings_default.all();
     let profile = ctx.profile;
     let probe3 = ctx.probe;
+    let caps = ctx.caps;
     if (settings.mode === "native") {
       return { mode: "native", reason: "forced_native", target: null };
     }
@@ -1075,8 +1176,17 @@
     if (!probe3) {
       return { mode: "native", reason: "no_probe", target: null };
     }
-    if (canPlayNative(profile, probe3)) {
+    let videoOk = canPlayVideo(profile, probe3);
+    let audioOk = canPlayAudio(profile, probe3, caps);
+    if (videoOk && audioOk) {
       return { mode: "native", reason: "supported", target: null };
+    }
+    if (videoOk && !audioOk) {
+      let target = buildTarget(profile, probe3, { audioOnly: true });
+      if (target.video.codec === "copy") {
+        log_default.log("policy: transcode audio only");
+        return { mode: "transcode", reason: "unsupported_audio", target };
+      }
     }
     log_default.log("policy: transcode, reason unsupported codec for profile", profile.id);
     return { mode: "transcode", reason: "unsupported_codec", target: buildTarget(profile, probe3) };
@@ -1085,49 +1195,110 @@
     decide,
     buildTarget,
     canPlayNative,
+    canPlayVideo,
+    canPlayAudio,
     resolutionName
   };
 
   // src/gateway/profiles.js
   var PROFILES = [
     {
-      id: "lg_g5",
-      title: { ru: "LG G5 OLED (webOS 3.0, 2016)", en: "LG G5 OLED (webOS 3.0, 2016)" },
-      video: { codec: "h264", profile: "high", level: "4.2", maxHeight: 1080, maxFps: 60 },
-      audio: { codec: "aac", channels: 2, allowAc3: true },
-      hdr: { mode: "sdr", maxHeight: 1080 },
+      id: "lg_g5_oled",
+      title: { ru: "LG G5 OLED (2025, webOS 25)", en: "LG G5 OLED (2025, webOS 25)" },
+      video: { codec: "hevc", profile: "main10", level: "5.1", maxHeight: 2160, maxFps: 60, av1: true },
+      audio: {
+        codec: "eac3",
+        channels: 6,
+        allowAc3: true,
+        allowEac3: true,
+        // Dolby Digital, Dolby Digital Plus, AAC — DTS и TrueHD телевизор не декодирует
+        codecs: ["aac", "ac3", "eac3"]
+      },
+      hdr: { mode: "keep", maxHeight: 2160, dolbyVision: true },
       notes: {
-        ru: "Нет Dolby Vision и HDR10, DTS и TrueHD не декодируются",
-        en: "No Dolby Vision or HDR10, DTS and TrueHD are not decoded"
+        ru: "4K HEVC Main10, Dolby Vision 5/7/8, HDR10/HLG. DTS и TrueHD не декодируются — шлюз нужен только для звука",
+        en: "4K HEVC Main10, Dolby Vision 5/7/8, HDR10/HLG. DTS and TrueHD are not decoded — the gateway is only needed for audio"
+      }
+    },
+    {
+      id: "lg_webos_2021",
+      title: { ru: "LG webOS 22/23 (2021–2024)", en: "LG webOS 22/23 (2021–2024)" },
+      video: { codec: "hevc", profile: "main10", level: "5.1", maxHeight: 2160, maxFps: 60, av1: true },
+      audio: {
+        codec: "eac3",
+        channels: 6,
+        allowAc3: true,
+        allowEac3: true,
+        codecs: ["aac", "ac3", "eac3"]
+      },
+      hdr: { mode: "keep", maxHeight: 2160, dolbyVision: true },
+      notes: {
+        ru: "HEVC Main10 4K, HDR10, Dolby Vision 5/8.1 нативно",
+        en: "HEVC Main10 4K, HDR10, Dolby Vision 5/8.1 natively"
       }
     },
     {
       id: "lg_webos_2018",
       title: { ru: "LG webOS 3.x–4.x (2017–2018)", en: "LG webOS 3.x–4.x (2017–2018)" },
       video: { codec: "hevc", profile: "main", level: "5.1", maxHeight: 1080, maxFps: 60 },
-      audio: { codec: "aac", channels: 2, allowAc3: true, allowEac3: true },
-      hdr: { mode: "hdr10", maxHeight: 1080 },
+      audio: {
+        codec: "aac",
+        channels: 2,
+        allowAc3: true,
+        allowEac3: true,
+        codecs: ["aac", "ac3", "eac3"]
+      },
+      hdr: { mode: "hdr10", maxHeight: 1080, dolbyVision: false },
       notes: {
         ru: "HEVC Main/Main10, HDR10 частично, Dolby Vision нет",
         en: "HEVC Main/Main10, partial HDR10, no Dolby Vision"
       }
     },
     {
-      id: "lg_webos_2021",
-      title: { ru: "LG webOS 22+ (2021 и новее)", en: "LG webOS 22+ (2021 and newer)" },
-      video: { codec: "hevc", profile: "main10", level: "5.1", maxHeight: 2160, maxFps: 60 },
-      audio: { codec: "eac3", channels: 6, allowAc3: true, allowEac3: true },
-      hdr: { mode: "hdr10", maxHeight: 2160 },
+      id: "lg_webos_3x",
+      title: { ru: "LG webOS 3.x (2016, старые ТВ)", en: "LG webOS 3.x (2016, older TVs)" },
+      video: { codec: "h264", profile: "high", level: "4.2", maxHeight: 1080, maxFps: 60 },
+      audio: {
+        codec: "aac",
+        channels: 2,
+        allowAc3: true,
+        codecs: ["aac", "ac3"]
+      },
+      hdr: { mode: "sdr", maxHeight: 1080, dolbyVision: false },
       notes: {
-        ru: "HEVC Main10 4K, HDR10, Dolby Vision 5/8.1 в HDR-режиме",
-        en: "HEVC Main10 4K, HDR10, Dolby Vision 5/8.1 in HDR mode"
+        ru: "H.264 1080p, стерео, только SDR — нужен шлюз почти для всего",
+        en: "H.264 1080p, stereo, SDR only — the gateway is needed for almost everything"
+      }
+    },
+    {
+      id: "android_tv",
+      title: { ru: "Android TV / ТВ-приставка (Lampa APK)", en: "Android TV / TV box (Lampa APK)" },
+      video: { codec: "hevc", profile: "main10", level: "5.1", maxHeight: 2160, maxFps: 60, av1: true },
+      audio: {
+        codec: "eac3",
+        channels: 6,
+        allowAc3: true,
+        allowEac3: true,
+        // у приставок часто есть аппаратный декодер DTS
+        codecs: ["aac", "ac3", "eac3", "dts", "dtshd", "flac", "opus"]
+      },
+      hdr: { mode: "keep", maxHeight: 2160 },
+      notes: {
+        ru: "Локальный шлюз на самой приставке: http://127.0.0.1:8090 (приложение Vision Player Gateway)",
+        en: "Local gateway on the box itself: http://127.0.0.1:8090 (Vision Player Gateway app)"
       }
     },
     {
       id: "samsung_tizen",
       title: { ru: "Samsung Tizen", en: "Samsung Tizen" },
       video: { codec: "hevc", profile: "main", level: "5.1", maxHeight: 1080, maxFps: 60 },
-      audio: { codec: "aac", channels: 2, allowAc3: true, allowEac3: true },
+      audio: {
+        codec: "aac",
+        channels: 2,
+        allowAc3: true,
+        allowEac3: true,
+        codecs: ["aac", "ac3", "eac3"]
+      },
       hdr: { mode: "hdr10", maxHeight: 1080 },
       notes: {
         ru: "HEVC Main, HDR10 частично, Dolby Vision нет",
@@ -1138,7 +1309,11 @@
       id: "generic_safe",
       title: { ru: "Универсальный (H.264 720p, стерео)", en: "Generic (H.264 720p, stereo)" },
       video: { codec: "h264", profile: "main", level: "3.1", maxHeight: 720, maxFps: 30 },
-      audio: { codec: "aac", channels: 2 },
+      audio: {
+        codec: "aac",
+        channels: 2,
+        codecs: ["aac"]
+      },
       hdr: { mode: "sdr", maxHeight: 720 },
       notes: {
         ru: "Работает на любом устройстве, качество снижено",
@@ -1149,7 +1324,11 @@
       id: "custom",
       title: { ru: "Свой профиль", en: "Custom profile" },
       video: { codec: "h264", profile: "high", level: "4.2", maxHeight: 1080, maxFps: 60 },
-      audio: { codec: "aac", channels: 2 },
+      audio: {
+        codec: "aac",
+        channels: 2,
+        codecs: ["aac", "ac3", "eac3"]
+      },
       hdr: { mode: "auto", maxHeight: 1080 },
       notes: {
         ru: "Настраивается вручную в настройках плагина",
@@ -1194,7 +1373,8 @@
         codec: audio,
         channels: channels === "5.1" ? 6 : 2,
         allowAc3: audio === "ac3",
-        allowEac3: audio === "eac3"
+        allowEac3: audio === "eac3",
+        codecs: audio === "aac" ? ["aac"] : [audio]
       },
       hdr: { mode: hdr, maxHeight },
       notes: {
@@ -1208,13 +1388,15 @@
     let userAgent = (caps.userAgent || "").toLowerCase();
     let isWebOS = /webos|web0s/.test(userAgent);
     let isTizen = /tizen/.test(userAgent);
+    let isAndroid = /android/.test(userAgent);
     if (isWebOS) {
-      if (caps.hevcMain10 && caps.hdr) return get2("lg_webos_2021");
+      if (caps.hevcMain10) return get2("lg_g5_oled");
       if (caps.hevc) return get2("lg_webos_2018");
-      return get2("lg_g5");
+      return get2("lg_webos_3x");
     }
     if (isTizen) return get2("samsung_tizen");
-    if (caps.hevcMain10) return get2("lg_webos_2021");
+    if (isAndroid) return get2("android_tv");
+    if (caps.hevcMain10) return get2("lg_g5_oled");
     if (caps.hevc) return get2("lg_webos_2018");
     return get2("generic_safe");
   }
@@ -1331,9 +1513,10 @@
       return Promise.reject(new Error("no_profile"));
     }
     setState("probing", { url });
-    return probeSource(url).then((probe3) => {
+    return client_default.ensureBase().then(() => probeSource(url)).then((probe3) => {
       let decision = policy_default.decide({
         url,
+        caps,
         capabilities: caps,
         profile,
         settings,
@@ -4761,6 +4944,7 @@ body.lv-skin-anime .player-info__title {
       },
       onChange: () => {
         if (key == "test") testGateway();
+        else if (key == "test_local") testLocalGateway();
         else if (key == "reset") resetSettings();
       }
     };
@@ -4799,6 +4983,22 @@ body.lv-skin-anime .player-info__title {
     registry_default.apply(settings_default.getStr("skin"));
     toast_default.show(i18n_default.t("lampa_vision_toast_skin", "").replace("{skin}", settings_default.getStr("skin")));
   }
+  function testLocalGateway() {
+    let url = client_default.localUrl();
+    if (!url) {
+      toast_default.show(i18n_default.t("lampa_vision_toast_local_fail", "").replace("{url}", "—"));
+      return;
+    }
+    client_default.probeLocal().then((result) => {
+      if (!result.ok) {
+        toast_default.show(i18n_default.t("lampa_vision_toast_local_fail", "").replace("{url}", url));
+        return;
+      }
+      toast_default.show(i18n_default.t("lampa_vision_toast_local_ok", "").replace("{url}", url));
+    }).catch((e) => {
+      toast_default.show(i18n_default.t("lampa_vision_toast_local_fail", "").replace("{url}", url));
+    });
+  }
   function modeValues() {
     return {
       auto: "lampa_vision_val_mode_auto",
@@ -4835,11 +5035,14 @@ body.lv-skin-anime .player-info__title {
     params.push(select("mode", "mode", modeValues(), "auto"));
     params.push(select("device_profile", "profile", profileValues(), "auto"));
     params.push(input("gateway_url", "gateway_url", ""));
+    params.push(input("gateway_local_url", "gateway_local_url", "http://127.0.0.1:8090"));
+    params.push(trigger("gateway_auto_local", "gateway_auto_local", true));
     params.push(input("gateway_token", "gateway_token", ""));
     params.push(input("torrserver_gateway_host", "torr_host", ""));
     params.push(trigger("torrents_enabled", "torrents_enabled", true));
     params.push(trigger("seek_restart", "seek_restart", true));
     params.push(button("lampa_vision_test_gateway", "test", ""));
+    params.push(button("lampa_vision_test_local", "test_local", ""));
     params.push(select("custom_video_codec", "video_codec", {
       h264: "H.264",
       hevc: "HEVC"
@@ -4910,6 +5113,7 @@ body.lv-skin-anime .player-info__title {
   var settings_default2 = {
     register,
     testGateway,
+    testLocalGateway,
     resetSettings,
     COMPONENT
   };
@@ -5132,6 +5336,12 @@ body.lv-skin-anime .player-info__title {
       client_default.health().then((data) => {
         if (!data || !data.ok) return;
         log_default.log("gateway ok:", data.version);
+      }).catch(() => {
+      });
+    } else {
+      client_default.probeLocal().then((result) => {
+        if (!result.ok) return;
+        log_default.log("local gateway detected:", result.url);
       }).catch(() => {
       });
     }

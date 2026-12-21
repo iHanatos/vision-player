@@ -96,6 +96,7 @@ function button(name, key, defaultValue){
         },
         onChange: ()=>{
             if(key == 'test') testGateway()
+            else if(key == 'test_local') testLocalGateway()
             else if(key == 'reset') resetSettings()
         }
     }
@@ -149,6 +150,32 @@ function resetSettings(){
     Toast.show(I18n.t('lampa_vision_toast_skin', '').replace('{skin}', Settings.getStr('skin')))
 }
 
+/**
+ * Проверка локального шлюза — приложение Vision Player Gateway,
+ * установленное на этой же приставке.
+ */
+function testLocalGateway(){
+    let url = Client.localUrl()
+
+    if(!url){
+        Toast.show(I18n.t('lampa_vision_toast_local_fail', '').replace('{url}', '—'))
+
+        return
+    }
+
+    Client.probeLocal().then(result=>{
+        if(!result.ok){
+            Toast.show(I18n.t('lampa_vision_toast_local_fail', '').replace('{url}', url))
+
+            return
+        }
+
+        Toast.show(I18n.t('lampa_vision_toast_local_ok', '').replace('{url}', url))
+    }).catch(e=>{
+        Toast.show(I18n.t('lampa_vision_toast_local_fail', '').replace('{url}', url))
+    })
+}
+
 function modeValues(){
     return {
         auto: 'lampa_vision_val_mode_auto',
@@ -200,11 +227,14 @@ function register(){
 
     // Шлюз
     params.push(input('gateway_url', 'gateway_url', ''))
+    params.push(input('gateway_local_url', 'gateway_local_url', 'http://127.0.0.1:8090'))
+    params.push(trigger('gateway_auto_local', 'gateway_auto_local', true))
     params.push(input('gateway_token', 'gateway_token', ''))
     params.push(input('torrserver_gateway_host', 'torr_host', ''))
     params.push(trigger('torrents_enabled', 'torrents_enabled', true))
     params.push(trigger('seek_restart', 'seek_restart', true))
     params.push(button('lampa_vision_test_gateway', 'test', ''))
+    params.push(button('lampa_vision_test_local', 'test_local', ''))
 
     // Видео
     params.push(select('custom_video_codec', 'video_codec', {
@@ -285,6 +315,7 @@ function register(){
 export default {
     register,
     testGateway,
+    testLocalGateway,
     resetSettings,
     COMPONENT
 }

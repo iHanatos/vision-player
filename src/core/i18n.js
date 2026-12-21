@@ -75,6 +75,16 @@ const DICT = {
         en: 'Gateway address',
         uk: 'Адреса шлюзу'
     },
+    lampa_vision_param_gateway_local_url: {
+        ru: 'Локальный шлюз (приложение на приставке)',
+        en: 'Local gateway (app on the box)',
+        uk: 'Локальний шлюз (застосунок на приставці)'
+    },
+    lampa_vision_param_gateway_auto_local: {
+        ru: 'Искать шлюз на этой приставке автоматически',
+        en: 'Look for the gateway on this device automatically',
+        uk: 'Шукати шлюз на цій приставці автоматично'
+    },
     lampa_vision_param_gateway_token: {
         ru: 'Токен шлюза',
         en: 'Gateway token',
@@ -324,6 +334,16 @@ const DICT = {
         en: 'Set the gateway address in Lampa Vision settings',
         uk: 'Вкажіть адресу шлюзу в налаштуваннях Lampa Vision'
     },
+    lampa_vision_toast_local_ok: {
+        ru: 'Локальный шлюз найден: {url}',
+        en: 'Local gateway found: {url}',
+        uk: 'Локальний шлюз знайдено: {url}'
+    },
+    lampa_vision_toast_local_fail: {
+        ru: 'Локальный шлюз не отвечает: {url}',
+        en: 'Local gateway is not responding: {url}',
+        uk: 'Локальний шлюз не відповідає: {url}'
+    },
     lampa_vision_toast_skin: {
         ru: 'Дизайн: {skin}',
         en: 'Design: {skin}',
@@ -403,20 +423,30 @@ const DICT = {
     },
 
     // профили устройств
-    lampa_vision_profile_lg_g5: {
-        ru: 'LG G5 OLED (webOS 3.0)',
-        en: 'LG G5 OLED (webOS 3.0)',
-        uk: 'LG G5 OLED (webOS 3.0)'
+    lampa_vision_profile_lg_g5_oled: {
+        ru: 'LG G5 OLED (2025, webOS 25)',
+        en: 'LG G5 OLED (2025, webOS 25)',
+        uk: 'LG G5 OLED (2025, webOS 25)'
+    },
+    lampa_vision_profile_lg_webos_2021: {
+        ru: 'LG webOS 22/23 (2021–2024)',
+        en: 'LG webOS 22/23 (2021–2024)',
+        uk: 'LG webOS 22/23 (2021–2024)'
     },
     lampa_vision_profile_lg_webos_2018: {
         ru: 'LG webOS 3.x–4.x',
         en: 'LG webOS 3.x–4.x',
         uk: 'LG webOS 3.x–4.x'
     },
-    lampa_vision_profile_lg_webos_2021: {
-        ru: 'LG webOS 22+',
-        en: 'LG webOS 22+',
-        uk: 'LG webOS 22+'
+    lampa_vision_profile_lg_webos_3x: {
+        ru: 'LG webOS 3.x (2016)',
+        en: 'LG webOS 3.x (2016)',
+        uk: 'LG webOS 3.x (2016)'
+    },
+    lampa_vision_profile_android_tv: {
+        ru: 'Android TV / ТВ-приставка',
+        en: 'Android TV / TV box',
+        uk: 'Android TV / ТВ-приставка'
     },
     lampa_vision_profile_samsung_tizen: {
         ru: 'Samsung Tizen',

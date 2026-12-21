@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vision Player Gateway</string>
+
+    <!-- Главный экран -->
+    <string name="status_running">Шлюз работает</string>
+    <string name="status_stopped">Шлюз остановлен</string>
+    <string name="status_starting">Запуск шлюза…</string>
+    <string name="status_error">Ошибка шлюза</string>
+    <string name="label_gateway_address">Адрес шлюза</string>
+    <string name="label_port">Порт</string>
+    <string name="label_token">Токен</string>
+    <string name="label_token_none">не задан (авторизация выключена)</string>
+    <string name="label_token_set">задан</string>
+    <string name="label_ffmpeg">FFmpeg</string>
+    <string name="label_ffprobe">ffprobe</string>
+    <string name="label_sessions">Активных сессий</string>
+    <string name="label_uptime">Время работы</string>
+    <string name="value_missing">не найден</string>
+    <string name="value_yes">найден</string>
+    <string name="value_no">не найден</string>
+    <string name="value_checking">проверяется…</string>
+    <string name="value_unknown">неизвестно</string>
+    <string name="uptime_minutes">%1$d мин</string>
+    <string name="uptime_hours">%1$d ч %2$d мин</string>
+
+    <string name="action_start">Старт шлюза</string>
+    <string name="action_stop">Стоп шлюза</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_copy">Скопировать адрес</string>
+    <string name="action_download_ffmpeg">Скачать FFmpeg</string>
+    <string name="action_copy_done">Адрес шлюза скопирован</string>
+    <string name="action_stop_session">Стоп</string>
+    <string name="action_refresh">Обновить</string>
+
+    <string name="section_sessions">Сессии транскодирования</string>
+    <string name="sessions_empty">Активных сессий нет</string>
+    <string name="session_row">%1$s · %2$s</string>
+    <string name="session_url">%1$s</string>
+
+    <string name="download_started">Загрузка FFmpeg (%1$s)…</string>
+    <string name="download_progress">Загружено %1$d%%</string>
+    <string name="download_done">FFmpeg установлен: %1$s</string>
+    <string name="download_failed">Не удалось установить FFmpeg: %1$s</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки шлюза</string>
+    <string name="settings_port">Порт HTTP-сервера</string>
+    <string name="settings_port_hint">8090</string>
+    <string name="settings_token">Токен доступа (X-LV-Token)</string>
+    <string name="settings_token_hint">Пусто — авторизация выключена</string>
+    <string name="settings_autostart">Запускать шлюз после загрузки устройства</string>
+    <string name="settings_mode">Режим транскодирования</string>
+    <string name="settings_mode_auto">Авто — как просит плагин</string>
+    <string name="settings_mode_audio_only">Только аудио (видео копируется)</string>
+    <string name="settings_mode_always">Всегда (полное перекодирование)</string>
+    <string name="settings_mode_disabled">Выключен (шлюз отвечает 503)</string>
+    <string name="settings_loudnorm">Нормализация громкости (loudnorm)</string>
+    <string name="settings_loudnorm_level">Целевая громкость, LUFS</string>
+    <string name="settings_loudnorm_level_hint">-16</string>
+    <string name="settings_ffmpeg_path">Путь к ffmpeg</string>
+    <string name="settings_ffmpeg_path_hint">Пусто — искать автоматически</string>
+    <string name="settings_download_url">URL сборки FFmpeg</string>
+    <string name="settings_download_url_hint">&lt;abi&gt; заменяется на архитектуру устройства</string>
+    <string name="settings_save">Сохранить</string>
+    <string name="settings_saved">Настройки сохранены</string>
+    <string name="settings_invalid_port">Неверный порт (1…65535)</string>
+    <string name="settings_invalid_lufs">Неверный уровень LUFS (-70…-5)</string>
+    <string name="settings_hint_restart">После смены порта перезапустите шлюз</string>
+
+    <!-- Уведомление -->
+    <string name="notification_channel">Служба шлюза</string>
+    <string name="notification_channel_description">Постоянное уведомление шлюза транскодирования</string>
+    <string name="notification_title">Vision Player Gateway</string>
+    <string name="notification_text">Шлюз слушает порт %1$d</string>
+    <string name="notification_text_sessions">Шлюз слушает порт %1$d · сессий: %2$d</string>
+    <string name="notification_ffmpeg_missing">FFmpeg не найден — нажмите, чтобы открыть настройки</string>
+</resources>

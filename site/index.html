@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vision Player — внутренний плеер для Lampa</title>
-<meta name="description" content="Vision Player — плагин для Lampa: транскодирование DTS/TrueHD/Dolby Vision для телевизоров без поддержки, HDR/HDR10, субтитры, нормализация звука.">
+<meta name="description" content="Vision Player — плагин для Lampa: транскодирование DTS/TrueHD/Dolby Vision для телевизоров без поддержки, HDR/HDR10, субтитры, нормализация звука. Приложение-шлюз для Android TV и Node.js-шлюз.">
 <style>
     :root{
         --accent:#e50914;
@@ -204,11 +204,12 @@
 
     <section class="hero">
         <span class="eyebrow">DTS · TrueHD · Dolby Vision</span>
-        <h1>Кинотеатр на любом телевизоре.<br><em>Даже на LG G5 OLED 2016.</em></h1>
+        <h1>Кинотеатр на любом телевизоре.<br><em>Даже там, где нет DTS и TrueHD.</em></h1>
         <p class="lead">
             Плагин для Lampa перехватывает воспроизведение, проверяет, тянет ли телевизор
             исходный кодек, и при необходимости включает транскодирование через шлюз.
-            Штатный плеер Lampa при этом полностью сохраняется.
+            На LG G5 OLED (2025, webOS 25) Dolby Vision играет нативно, а шлюз
+            перекодирует только звук DTS/TrueHD. Штатный плеер Lampa при этом полностью сохраняется.
         </p>
         <div class="actions">
             <a class="btn btn--primary" href="#install">Установить в Lampa</a>
@@ -232,7 +233,7 @@
         <div class="card">
             <div class="ico">🔊</div>
             <h4>Транскодирование</h4>
-                        <p>DTS, DTS-HD, TrueHD, Dolby Atmos и Dolby Vision приводятся к тому, что телевизор умеет: H.264/HEVC, AAC/AC3/EAC3, стерео или 5.1.</p>
+                        <p>DTS, DTS-HD, TrueHD, Dolby Atmos и Dolby Vision приводятся к тому, что телевизор умеет: H.264/HEVC, AAC/AC3/EAC3, стерео или 5.1. Режим «только звук» копирует видео без изменений и перекодирует одну звуковую дорожку.</p>
         </div>
         <div class="card">
             <div class="ico">✨</div>
@@ -264,21 +265,26 @@
     <section id="gateway" class="split">
         <div>
             <h3>Шлюз</h3>
-            <p>Транскодирование выполняет Node.js-сервис с FFmpeg. Он живёт на компьютере или NAS в той же сети, что и телевизор.</p>
-            <pre><span class="c"># запуск</span>
+            <p>Транскодирование выполняет либо приложение Vision Player Gateway на Android TV / ТВ-приставке (работает постоянно, автозапуск, плагин находит его по <code>127.0.0.1:8090</code>), либо Node.js-сервис с FFmpeg на компьютере или NAS. Контракт <code>/lv/*</code> у них одинаковый.</p>
+            <pre><span class="c"># Node.js-шлюз</span>
 cd server &amp;&amp; node server.js
 
 <span class="c"># проверка</span>
-curl http://127.0.0.1:8090/lv/health</pre>
+curl http://127.0.0.1:8090/lv/health
+
+<span class="c"># Android-приложение (исходники)</span>
+cd android &amp;&amp; ./gradlew assembleDebug</pre>
         </div>
         <div>
             <h3>Поддерживаемые профили</h3>
             <ul>
-                <li><b>LG G5 OLED</b> (webOS 3.0, 2016) — H.264 до 1080p60, стерео, только SDR</li>
-                <li><b>LG webOS 3.x–4.x</b> — HEVC Main/Main10, HDR10 частично</li>
-                <li><b>LG webOS 22+</b> — HEVC Main10 2160p, DV passthrough</li>
+                <li><b>LG G5 OLED</b> (2025, webOS 25) — HEVC Main10 4K, DV 5/7/8, HDR10/HLG; шлюз только для DTS/TrueHD</li>
+                <li><b>LG webOS 22/23</b> — HEVC Main10 2160p, DV passthrough, HDR10</li>
+                <li><b>LG webOS 3.x–4.x</b> (2017–2018) — HEVC Main 1080p, HDR10 частично</li>
+                <li><b>LG webOS 3.x</b> (2016) — H.264 1080p, только SDR</li>
+                <li><b>Android TV / приставка</b> — HEVC Main10 4K, локальный шлюз на приставке</li>
                 <li><b>Samsung Tizen</b> — HEVC Main до 1080p</li>
-                <li><b>Свой профиль</b> — задаётся вручную</li>
+                <li><b>Универсальный / свой профиль</b> — H.264 720p или вручную</li>
             </ul>
             <p style="margin-top:14px">
                 Профиль <b>Авто</b> подбирается по реальным возможностям браузера
@@ -288,7 +294,7 @@ curl http://127.0.0.1:8090/lv/health</pre>
     </section>
 
     <footer>
-        <span>Vision Player — плагин для Lampa. Репозиторий открытый, MIT-подобная лицензия.</span>
+        <span>Vision Player — плагин для Lampa. Исходники доступны, но код принадлежит автору: изменение и собственные сборки требуют разрешения — см. <a href="https://github.com/iHanatos/vision-player/blob/main/LICENSE">LICENSE</a>.</span>
         <span><a href="https://github.com/iHanatos/vision-player" target="_blank" rel="noopener">github.com/iHanatos/vision-player</a></span>
     </footer>
 </div>

@@ -285,33 +285,78 @@ await check('probe() возвращает объект', ()=>{
 
 section('5. Профили устройств')
 
-await check('в каталоге 6 профилей', ()=>{
-    return Profiles.list().length === 6
+await check('в каталоге 8 профилей', ()=>{
+    return Profiles.list().length === 8
 })
 
-await check('профиль LG G5 — H.264 и только SDR', ()=>{
-    let profile = Profiles.get('lg_g5')
+await check('LG G5 OLED (2025) — 4K HEVC Main10 и Dolby Vision нативно', ()=>{
+    let profile = Profiles.get('lg_g5_oled')
 
-    return profile.video.codec === 'h264' && profile.hdr.mode === 'sdr'
+    return profile.video.codec === 'hevc' &&
+           profile.video.profile === 'main10' &&
+           profile.video.maxHeight === 2160 &&
+           profile.hdr.mode === 'keep' &&
+           profile.hdr.dolbyVision === true
 })
 
-await check('профиль webOS 2021 умеет Main10 и HDR10', ()=>{
+await check('G5 не декодирует DTS и TrueHD', ()=>{
+    let profile = Profiles.get('lg_g5_oled')
+
+    return profile.audio.codecs.indexOf('dts') === -1 &&
+           profile.audio.codecs.indexOf('truehd') === -1 &&
+           profile.audio.codecs.indexOf('eac3') >= 0
+})
+
+await check('профиль webOS 22/23 (2021) умеет Main10 и Dolby Vision', ()=>{
     let profile = Profiles.get('lg_webos_2021')
 
-    return profile.video.profile === 'main10' && profile.hdr.mode === 'hdr10'
+    return profile.video.profile === 'main10' && profile.hdr.mode === 'keep'
 })
 
-await check('определение по webOS 3.x', ()=>{
-    window.Lampa.Platform.userAgent = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36'
+await check('старый webOS 3.x — H.264, стерео, только SDR', ()=>{
+    let profile = Profiles.get('lg_webos_3x')
 
-    let profile = Profiles.detect({ userAgent: window.Lampa.Platform.userAgent, hevc: false, hevcMain10: false, hdr: false })
+    return profile.video.codec === 'h264' &&
+           profile.hdr.mode === 'sdr' &&
+           profile.audio.channels === 2
+})
 
-    return profile.id === 'lg_g5'
+await check('определение по webOS 3.x → профиль 2016 года', ()=>{
+    let profile = Profiles.detect({
+        userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36',
+        hevc: false,
+        hevcMain10: false,
+        hdr: false
+    })
+
+    return profile.id === 'lg_webos_3x'
+})
+
+await check('определение по webOS с Main10 → LG G5 OLED 2025', ()=>{
+    let profile = Profiles.detect({
+        userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36',
+        hevc: true,
+        hevcMain10: true,
+        hdr: true
+    })
+
+    return profile.id === 'lg_g5_oled'
+})
+
+await check('Android TV определяется по user-agent', ()=>{
+    let profile = Profiles.detect({
+        userAgent: 'Mozilla/5.0 (Linux; Android 12; TV Box) AppleWebKit/537.36',
+        hevc: true,
+        hevcMain10: true
+    })
+
+    return profile.id === 'android_tv'
 })
 
 section('6. Политика выбора режима')
 
-const g5 = Profiles.get('lg_g5')
+const g5 = Profiles.get('lg_g5_oled')
+const oldTv = Profiles.get('lg_webos_3x')
 
 await check('принудительный native — native', ()=>{
     let decision = Policy.decide({
@@ -324,24 +369,45 @@ await check('принудительный native — native', ()=>{
     return decision.mode === 'native' && decision.reason === 'forced_native'
 })
 
-await check('DTS на G5 → транскодирование', ()=>{
-    let decision = Policy.decide({
-        settings: { mode: 'auto' },
-        profile: g5,
-        gatewayAvailable: true,
-        probe: { video: { codec_name: 'h264' }, audio: [{ codec_name: 'dts', channels: 6 }] }
-    })
-
-    return decision.mode === 'transcode' && decision.reason === 'unsupported_codec'
-})
-
-await check('Dolby Vision на SDR-профиле → транскодирование', ()=>{
+await check('DTS на G5 → перекодируется только звук, видео копируется', ()=>{
     let decision = Policy.decide({
         settings: { mode: 'auto' },
         profile: g5,
         gatewayAvailable: true,
         probe: {
-            video: { codec_name: 'hevc', hdr: { type: 'dolby_vision', dolby_vision: { profile: 8 } } },
+            video: { codec_name: 'hevc', height: 2160, hdr: { type: 'dolby_vision', dolby_vision: { profile: 8 } } },
+            audio: [{ codec_name: 'dts', channels: 6 }]
+        }
+    })
+
+    return decision.mode === 'transcode' &&
+           decision.reason === 'unsupported_audio' &&
+           decision.target.video.codec === 'copy' &&
+           decision.target.audio.codec === 'eac3' &&
+           decision.target.audio.channels === 6
+})
+
+await check('Dolby Vision на G5 → нативно, телевизор его держит', ()=>{
+    let decision = Policy.decide({
+        settings: { mode: 'auto' },
+        profile: g5,
+        gatewayAvailable: true,
+        probe: {
+            video: { codec_name: 'hevc', height: 2160, hdr: { type: 'dolby_vision', dolby_vision: { profile: 8 } } },
+            audio: [{ codec_name: 'eac3', channels: 6 }]
+        }
+    })
+
+    return decision.mode === 'native' && decision.reason === 'supported'
+})
+
+await check('Dolby Vision на старом webOS 3.x → транскодирование', ()=>{
+    let decision = Policy.decide({
+        settings: { mode: 'auto' },
+        profile: oldTv,
+        gatewayAvailable: true,
+        probe: {
+            video: { codec_name: 'hevc', height: 2160, hdr: { type: 'dolby_vision', dolby_vision: { profile: 8 } } },
             audio: [{ codec_name: 'aac', channels: 2 }]
         }
     })
@@ -372,7 +438,7 @@ await check('без шлюза — нативно', ()=>{
 })
 
 await check('план транскодирования собирается корректно', ()=>{
-    let target = Policy.buildTarget(g5, { video: { codec_name: 'hevc', height: 2160 }, audio: [{ codec_name: 'dts', channels: 6 }] })
+    let target = Policy.buildTarget(oldTv, { video: { codec_name: 'hevc', height: 2160 }, audio: [{ codec_name: 'dts', channels: 6 }] })
 
     return target.video.codec === 'h264' &&
            target.video.resolution === '1080p' &&
@@ -435,9 +501,9 @@ await check('проба источника возвращает DV-профил�
 await check('перехватчик подменяет URL на HLS шлюза', async()=>{
     Settings.set('mode', 'transcode')
 
-    // явно выбираем профиль LG G5 — в jsdom canPlayType ничего не поддерживает,
-    // поэтому автоопределение выдало бы «универсальный» профиль
-    Settings.set('device_profile', 'lg_g5')
+    // явно выбираем профиль LG G5 OLED (2025) — в jsdom canPlayType ничего
+    // не поддерживает, поэтому автоопределение выдало бы «универсальный» профиль
+    Settings.set('device_profile', 'lg_g5_oled')
 
     window.Lampa.PlayerVideo.calls = []
 
@@ -459,7 +525,7 @@ await check('шлюз получил запросы пробы и создани
     return probeHits.length >= 1 && sessionHits.length >= 1
 })
 
-await check('цель сессии соответствует профилю G5', ()=>{
+await check('цель сессии: G5 — видео копируется, перекодируется звук', ()=>{
     let session = gatewayHits.find(hit=>hit.url === '/lv/session')
 
     if(!session) return false
@@ -467,10 +533,10 @@ await check('цель сессии соответствует профилю G5'
     let body = JSON.parse(session.body)
     let target = body.target
 
-    return target.video.codec === 'h264' &&
-           target.video.resolution === '1080p' &&
-           target.audio.codec === 'aac' &&
-           target.hdr.mode === 'sdr'
+    return target.video.codec === 'copy' &&
+           target.audio.codec === 'eac3' &&
+           target.audio.channels === 6 &&
+           target.hdr.mode === 'keep'
 })
 
 await check('нативный режим не трогает URL', async()=>{
@@ -531,7 +597,7 @@ await check('без подмены адрес не меняется', ()=>{
 
 await check('торрент уходит на шлюз с параметром audio', async()=>{
     Settings.set('mode', 'transcode')
-    Settings.set('device_profile', 'lg_g5')
+    Settings.set('device_profile', 'lg_g5_oled')
     Settings.set('torrents_enabled', true)
 
     gatewayHits = gatewayHits.filter(hit=>hit.url !== '/lv/session')

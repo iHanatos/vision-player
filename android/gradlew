@@ -1,0 +1,32 @@
+#!/bin/sh
+#
+# Обёртка Gradle для Vision Player Gateway.
+#
+# В репозитории лежит только gradle/wrapper/gradle-wrapper.properties: сам
+# gradle-wrapper.jar — бинарный файл, который нельзя хранить в текстовом
+# проекте. Поэтому скрипт работает в два режима:
+#
+#   1. Если gradle/wrapper/gradle-wrapper.jar есть (например, его создала
+#      Android Studio или команда `gradle wrapper`) — запускается штатный
+#      Gradle Wrapper.
+#   2. Иначе используется установленный в системе Gradle 8.2+.
+#
+# В обоих случаях аргументы передаются без изменений:
+#   ./gradlew :app:assembleDebug
+
+DIR=$(cd "$(dirname "$0")" && pwd)
+JAR="$DIR/gradle/wrapper/gradle-wrapper.jar"
+
+if [ -f "$JAR" ]; then
+    exec java -classpath "$JAR" org.gradle.wrapper.GradleWrapperMain "$@"
+fi
+
+if command -v gradle >/dev/null 2>&1; then
+    echo "gradle-wrapper.jar не найден — используется системный Gradle ($(gradle --version 2>/dev/null | head -n 1))." >&2
+    exec gradle "$@"
+fi
+
+echo "Ошибка: нет ни gradle/wrapper/gradle-wrapper.jar, ни системного Gradle." >&2
+echo "Установите Gradle 8.2+ (JDK 17) или выполните в этой папке:" >&2
+echo "    gradle wrapper --gradle-version 8.5" >&2
+exit 1

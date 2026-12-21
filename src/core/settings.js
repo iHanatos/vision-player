@@ -17,6 +17,8 @@ const DEFAULTS = {
 
     // шлюз транскодирования
     gateway_url: '',
+    gateway_local_url: 'http://127.0.0.1:8090',
+    gateway_auto_local: true,
     gateway_token: '',
     torrserver_gateway_host: '',
 

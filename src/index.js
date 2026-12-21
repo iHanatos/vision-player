@@ -197,12 +197,20 @@ function init(){
 
     Engine.on('restart', onRestart)
 
-    // Проверка шлюза при старте, но тихо
+    // Проверка шлюза при старте, но тихо.
+    // Если адрес не задан — ищем локальный шлюз (приложение на приставке).
     if(Client.isConfigured()){
         Client.health().then(data=>{
             if(!data || !data.ok) return
 
             Log.log('gateway ok:', data.version)
+        }).catch(()=>{})
+    }
+    else{
+        Client.probeLocal().then(result=>{
+            if(!result.ok) return
+
+            Log.log('local gateway detected:', result.url)
         }).catch(()=>{})
     }
 

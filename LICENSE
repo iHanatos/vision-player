@@ -1,0 +1,206 @@
+VISION PLAYER — ЛИЦЕНЗИЯ НА ИСХОДНЫЙ КОД 1.0
+VISION PLAYER SOURCE LICENSE 1.0
+
+Copyright (c) 2026 Hanatos. Все права защищены. / All rights reserved.
+Плагин «Vision Player» для Lampa · https://github.com/iHanatos/vision-player
+
+ВАЖНО: это лицензия на исходный код (source-available), а не открытая лицензия
+в смысле Open Source Initiative. Открытый доступ к коду не даёт права копировать,
+изменять и распространять его.
+IMPORTANT: this is a source-available license, not an open-source license as
+defined by the Open Source Initiative. Public access to the code does not grant
+the right to copy, modify or redistribute it.
+
+КРАТКО, БЕЗ ЮРИДИЧЕСКОГО ЯЗЫКА / PLAIN-LANGUAGE SUMMARY
+
+RU:
+- Бесплатно пользоваться плагином можно: поставить его в Lampa на своих
+  устройствах, смотреть видео, менять свои настройки оформления, звука и шлюза.
+- Готовый файл плагина можно передавать без изменений.
+- Код нельзя копировать, изменять, оформлять в форк, модификацию или новую
+  версию и публиковать без письменного разрешения автора. На доработку или на
+  использование кода в своей разработке разрешение нужно запросить заранее.
+- Права на код принадлежат автору — Ханатосу.
+- Плагин не связан с LG, Samsung, Dolby Laboratories или Lampa: автор не имеет
+  отношения к этим компаниям и не получает от них дохода.
+
+EN:
+- You may use the plugin free of charge: install it in Lampa on your own
+  devices, watch video and change your appearance, sound and gateway settings.
+- You may share the unmodified plugin file.
+- You may not copy the code, modify it, turn it into a fork, a mod or a new
+  version and publish it without the author's written permission. Ask for
+  permission before extending the plugin or reusing its code in your own work.
+- The copyright in the code belongs to the author — Hanatos.
+- The plugin is not affiliated with LG, Samsung, Dolby Laboratories or Lampa:
+  the author has no relation to these companies and earns nothing from them.
+
+=====================================================================
+РУССКИЙ (основной текст)
+=====================================================================
+
+1. ПРЕДМЕТ СОГЛАШЕНИЯ
+
+1.1. Настоящее соглашение регулирует условия использования исходного кода
+плагина «Vision Player» для Lampa (далее — «Плагин»), размещённого в
+репозитории https://github.com/iHanatos/vision-player (далее — «Репозиторий»).
+
+1.2. Автором Плагина и единственным правообладателем его исходного кода
+является Hanatos (далее — «Автор»).
+
+1.3. Установка, запуск или использование Плагина означает согласие с
+настоящим соглашением.
+
+2. РАЗРЕШЁННОЕ ИСПОЛЬЗОВАНИЕ
+
+2.1. Автор безвозмездно предоставляет вам ограниченное, непередаваемое,
+отзывное право устанавливать и использовать Плагин в Lampa на устройствах,
+к которым у вас есть законный доступ, в личных целях и в пределах вашей семьи
+или домашней сети.
+
+2.2. Вы вправе передавать готовый неизменённый файл Плагина третьим лицам
+при условии, что он распространяется бесплатно, вместе с настоящей лицензией
+и ссылкой на Репозиторий.
+
+2.3. Все права, прямо не предоставленные настоящим соглашением, сохраняются
+за Автором.
+
+3. ЗАПРЕТ КОПИРОВАНИЯ, ИЗМЕНЕНИЯ И РАСПРОСТРАНЕНИЯ
+
+3.1. Запрещается копировать, воспроизводить, декомпилировать или иным образом
+извлекать исходный код Плагина, изменять его, создавать производные работы,
+форки, модификации или новые версии (в том числе основанные на коде Плагина),
+а также публиковать или распространять их без предварительного письменного
+разрешения Автора.
+
+3.2. Тот, кто хочет расширить Плагин или использовать написанный для него код
+в своём проекте, должен заранее запросить у Автора письменное разрешение.
+Разрешение даётся в каждом случае отдельно; молчание или отсутствие ответа
+разрешением не считается.
+
+3.3. Автор может предоставить письменное разрешение на использование кода
+Плагина на условиях, которые сочтёт подходящими, включая указание авторства и
+ограничение срока.
+
+4. ОТСУТСТВИЕ ГАРАНТИЙ
+
+4.1. Плагин предоставляется «как есть», без гарантий пригодности,
+товарной пригодности, ненарушения прав третьих лиц или отсутствия ошибок.
+Автор не несёт ответственности за любые убытки, возникшие из-за использования
+или невозможности использования Плагина, включая потерю данных, недоступность
+сторонних сервисов и любые косвенные убытки.
+
+5. ОГОВОРКА: СВЯЗЬ С ПРОИЗВОДИТЕЛЯМИ И LAMPA
+
+5.1. Плагин не связан с LG, Samsung, Dolby Laboratories, Lampa или их
+правообладателями. Автор не является сотрудником, партнёром, представителем
+или агентом этих компаний, не состоит с ними в договорных отношениях и не
+получает от них доход, оплату или иное вознаграждение.
+
+5.2. Названия «Vision Player», «LG», «webOS», «Samsung», «Tizen», «Dolby»,
+«Dolby Vision», «Dolby Atmos», «DTS», «TrueHD», «Lampa» и другие названия
+используются только для описания совместимости и поддерживаемых технологий.
+Права на товарные знаки, названия и дизайн принадлежат их соответствующим владельцам.
+
+5.3. Плагин не содержит аналитики, рекламы, проверки обновлений и не собирает
+персональные данные. Настройки Плагина хранятся локально на устройстве
+пользователя. Шлюз транскодирования работает в локальной сети пользователя.
+
+6. ИЗМЕНЕНИЯ СОГЛАШЕНИЯ
+
+6.1. Автор может изменять настоящее соглашение. Новая редакция применяется с
+момента её публикации в Репозитории и распространяется на все последующие
+использования Плагина.
+
+6.2. Плагин, распространяемый вместе с настоящим соглашением, также
+распространяется на условиях раздела 5 (оговорка) и раздела 3 (запрет
+копирования и изменения).
+
+7. КОНТАКТЫ
+
+7.1. Вопросы и запросы на разрешение:
+https://github.com/iHanatos/vision-player/issues
+
+=====================================================================
+ENGLISH
+=====================================================================
+
+1. SUBJECT OF THE AGREEMENT
+
+1.1. This agreement governs the use of the source code of the "Vision Player"
+plugin for Lampa (the "Plugin") published in the repository
+https://github.com/iHanatos/vision-player (the "Repository").
+
+1.2. The author of the Plugin and the sole copyright holder of its source code
+is Hanatos (the "Author").
+
+1.3. Installing, running or using the Plugin constitutes acceptance of this
+agreement.
+
+2. PERMITTED USE
+
+2.1. The Author grants you a free, limited, non-transferable, revocable right
+to install and use the Plugin in Lampa on devices you lawfully control, for
+personal use and within your family or home network.
+
+2.2. You may share the unmodified Plugin file with third parties provided it
+is distributed free of charge, together with this license and a link to the
+Repository.
+
+2.3. All rights not expressly granted by this agreement are reserved by the
+Author.
+
+3. NO COPYING, MODIFICATION OR REDISTRIBUTION
+
+3.1. It is not permitted to copy, reproduce, decompile or otherwise extract the
+source code of the Plugin, to modify it, to create derivative works, forks,
+modifications or new versions (including ones based on the Plugin code), or to
+publish or distribute them without the Author's prior written permission.
+
+3.2. Anyone who wishes to extend the Plugin or to use its code in their own
+project must ask the Author for written permission in advance. Permission is
+granted case by case; silence or a lack of an answer does not count as
+permission.
+
+3.3. The Author may grant written permission to use the Plugin code on terms
+they consider appropriate, including requirements about attribution and a time
+limit.
+
+4. NO WARRANTY
+
+4.1. The Plugin is provided "as is", without warranty of fitness,
+merchantability, non-infringement or freedom from errors. The Author is not
+liable for any loss arising from the use of, or inability to use, the Plugin,
+including data loss, the unavailability of third-party services and any
+indirect loss.
+
+5. DISCLAIMER: RELATION TO VENDORS AND LAMPA
+
+5.1. The Plugin is not affiliated with LG, Samsung, Dolby Laboratories, Lampa
+or their rights holders. The Author is not an employee, partner,
+representative or agent of these companies, has no contractual relations with
+them, and receives no income, payment or other remuneration from them.
+
+5.2. The names "Vision Player", "LG", "webOS", "Samsung", "Tizen", "Dolby",
+"Dolby Vision", "Dolby Atmos", "DTS", "TrueHD", "Lampa" and other names are
+used only to describe compatibility and supported technologies. Rights to
+trademarks, names and design belong to their respective owners.
+
+5.3. The Plugin contains no analytics, advertising or update checks and
+collects no personal data. The Plugin's settings are stored locally on the
+user's device. The transcoding gateway runs on the user's local network.
+
+6. AMENDMENTS
+
+6.1. The Author may amend this agreement. A new revision applies from the
+moment it is published in the Repository and covers all subsequent uses of the
+Plugin.
+
+6.2. The Plugin distributed together with this agreement is distributed under
+the terms of section 5 (disclaimer) and section 3 (no copying or modification)
+as well.
+
+7. CONTACT
+
+7.1. Questions and permission requests:
+https://github.com/iHanatos/vision-player/issues

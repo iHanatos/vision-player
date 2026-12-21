@@ -27,8 +27,14 @@ function resolutionName(height){
 
 /**
  * Собрать параметры транскодирования под профиль устройства.
+ *
+ * options.audioOnly — видео устройство тянет само, перекодируем только звук.
  */
-function buildTarget(profile, probe){
+function buildTarget(profile, probe, options){
+    options = options || {}
+
+    let audioOnly = !!options.audioOnly
+
     let settings = Settings.all()
 
     let codec    = profile.video.codec || 'h264'
@@ -83,14 +89,24 @@ function buildTarget(profile, probe){
     // Если источник известен и он проще цели — не понижаем качество зря
     if(probe && probe.video){
         let sourceHeight = probe.video.height || 0
+        let sourceCodec = probe.video.codec_name || ''
+        let hdrType = (probe.video.hdr && probe.video.hdr.type) || 'sdr'
 
-        if(sourceHeight && sourceHeight < maxHeight){
+        if(!audioOnly && sourceHeight && sourceHeight < maxHeight){
             target.video.resolution = heightName(sourceHeight)
         }
 
-        let sourceCodec = probe.video.codec_name || ''
+        if(audioOnly){
+            // Видео копируем как есть: ТВ его и так играет.
+            // Если в потоке HDR, а профиль требует его переделать — так нельзя.
+            let canCopy = sourceCodec === codec || sourceCodec === 'hevc' || sourceCodec === 'h264'
 
-        if(sourceCodec === codec && !probe.video.hdr){
+            if(hdrType !== 'sdr' && hdrMode !== 'keep') canCopy = false
+
+            if(canCopy) target.video.codec = 'copy'
+        }
+        else if(sourceCodec === codec && (!probe.video.hdr || hdrMode === 'keep')){
+            // Кодек тот же и HDR трогать не нужно — поток копируем как есть
             target.video.codec = 'copy'
         }
 
@@ -107,58 +123,109 @@ function buildTarget(profile, probe){
 }
 
 /**
- * Умеет ли устройство поток без транскодирования.
+ * Соответствие аудиокодеков тому, что браузер умеет декодировать.
  */
-function canPlayNative(profile, probe){
+const CAPS_AUDIO = {
+    aac: 'aac',
+    ac3: 'ac3',
+    eac3: 'eac3',
+    dts: 'dts',
+    dtshd: 'dts',
+    flac: 'flac',
+    opus: 'opus'
+}
+
+/**
+ * Умеет ли устройство декодировать видеокодек и HDR без шлюза.
+ *
+ * Профиль описывает возможности ТВ, а не целевой кодек:
+ * если ТВ умеет HEVC, то H.264 он тоже умеет.
+ */
+function canPlayVideo(profile, probe){
     if(!probe || !probe.video) return true
 
     let video = probe.video
 
     let codec = video.codec_name || ''
+    let height = video.height || 0
+
+    let hevc = /hevc/.test(profile.video.codec || '')
+    let h264 = /h264/.test(profile.video.codec || '') || hevc
 
     if(codec === 'h264'){
-        if(!profile.video.codec.match(/h264/)) return false
+        if(!h264) return false
     }
     else if(codec === 'hevc'){
-        if(!profile.video.codec.match(/hevc/)) return false
+        if(!hevc) return false
 
         let ten = /10/.test(video.profile || '') || /10/.test(video.pix_fmt || '')
 
         if(ten && profile.video.profile === 'main') return false
     }
     else if(codec === 'vp9'){
-        if(profile.id !== 'generic_safe' && profile.video.codec !== 'hevc') return false
+        if(!hevc && profile.id !== 'generic_safe') return false
     }
-    else if(codec && codec !== 'av1'){
+    else if(codec === 'av1'){
+        if(!profile.video.av1) return false
+    }
+    else if(codec){
         // Неизвестный видеокодек безопаснее транскодировать
         return false
     }
 
-    if(probe.audio && probe.audio.length){
-        let audio = probe.audio[0]
-
-        let audioCodec = audio.codec_name || ''
-
-        let unsupported = ['dts','dtshd','truehd','mlp','flac','opus','pcm_s16le','pcm_s24le','vorbis','wmav2'].indexOf(audioCodec) >= 0
-
-        if(unsupported) return false
-
-        if(audioCodec === 'ac3' && !profile.audio.allowAc3) return false
-        if(audioCodec === 'eac3' && !profile.audio.allowEac3) return false
-
-        let channels = audio.channels || 2
-
-        if(channels > (profile.audio.channels || 2) && !profile.audio.allowAc3) return false
+    // Разрешение выше, чем устройство тянет
+    if(height && height > (profile.video.maxHeight || 0)){
+        if(!hevc || profile.video.profile !== 'main10') return false
     }
 
     // HDR, который телевизор не умеет
     let hdr = video.hdr || {}
 
-    if(hdr.type === 'dolby_vision' && profile.hdr.mode === 'sdr') return false
+    if(hdr.type === 'dolby_vision' && (profile.hdr.mode === 'sdr' || profile.hdr.dolbyVision === false)) return false
 
     if(hdr.type === 'hdr10' && profile.hdr.mode === 'sdr') return false
 
     if(hdr.type === 'hlg' && profile.hdr.mode === 'sdr') return false
+
+    return true
+}
+
+/**
+ * Умеет ли устройство декодировать аудиокодек.
+ *
+ * Список кодеков берётся из профиля устройства (у LG 2025 года, например,
+ * нет DTS), а если движок реально умеет — доверяем пробе canPlayType.
+ */
+function canPlayAudio(profile, probe, caps){
+    if(!probe || !probe.audio || !probe.audio.length) return true
+
+    let audio = probe.audio[0]
+
+    let codec = audio.codec_name || ''
+
+    if(!codec) return true
+
+    let list = (profile.audio && profile.audio.codecs) || []
+
+    if(list.indexOf(codec) >= 0) return true
+
+    // TrueHD и MLP браузер не декодирует никогда
+    if(codec === 'truehd' || codec === 'mlp') return false
+
+    let flag = CAPS_AUDIO[codec]
+
+    if(flag && caps && caps[flag]) return true
+
+    return false
+}
+
+/**
+ * Умеет ли устройство поток без транскодирования.
+ */
+function canPlayNative(profile, probe, caps){
+    if(!canPlayVideo(profile, probe)) return false
+
+    if(!canPlayAudio(profile, probe, caps)) return false
 
     return true
 }
@@ -171,6 +238,7 @@ function decide(ctx){
 
     let profile = ctx.profile
     let probe  = ctx.probe
+    let caps   = ctx.caps
 
     if(settings.mode === 'native'){
         return { mode: 'native', reason: 'forced_native', target: null }
@@ -190,8 +258,23 @@ function decide(ctx){
         return { mode: 'native', reason: 'no_probe', target: null }
     }
 
-    if(canPlayNative(profile, probe)){
+    let videoOk = canPlayVideo(profile, probe)
+    let audioOk = canPlayAudio(profile, probe, caps)
+
+    if(videoOk && audioOk){
         return { mode: 'native', reason: 'supported', target: null }
+    }
+
+    // Видео телевизор играет сам — перекодируем только звук.
+    // Так работает LG G5 OLED: Dolby Vision держит нативно, а DTS не умеет.
+    if(videoOk && !audioOk){
+        let target = buildTarget(profile, probe, { audioOnly: true })
+
+        if(target.video.codec === 'copy'){
+            Log.log('policy: transcode audio only')
+
+            return { mode: 'transcode', reason: 'unsupported_audio', target: target }
+        }
     }
 
     Log.log('policy: transcode, reason unsupported codec for profile', profile.id)
@@ -203,5 +286,7 @@ export default {
     decide,
     buildTarget,
     canPlayNative,
+    canPlayVideo,
+    canPlayAudio,
     resolutionName
 }

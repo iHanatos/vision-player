@@ -1,8 +1,8 @@
 /**
  * Клиент шлюза транскодирования.
  *
- * Используется XMLHttpRequest, а не fetch: на webOS 3.x (LG G5 OLED)
- * fetch в движке отсутствует, а XHR работает везде.
+ * Используется XMLHttpRequest, а не fetch: на старых webOS (3.x) fetch
+ * в движке отсутствует, а XHR работает везде — в том числе на LG G5 (2025).
  */
 
 import Settings from '../core/settings.js'
@@ -45,15 +45,21 @@ function headers(extra){
 }
 
 function request(method, path, body, timeout){
+    return requestAt(base, method, path, body, timeout)
+}
+
+function requestAt(baseUrl, method, path, body, timeout){
     return new Promise((resolve, reject)=>{
-        if(!isConfigured()){
+        let target = trim(baseUrl)
+
+        if(!target){
             reject(new Error('gateway_not_configured'))
             return
         }
 
         let xhr = new XMLHttpRequest()
 
-        let url = base + path
+        let url = target + path
 
         xhr.open(method, url, true)
 
@@ -134,11 +140,68 @@ function playlistUrl(sessionId){
     return base + '/lv/session/' + encodeURIComponent(sessionId) + '/playlist.m3u8'
 }
 
+/**
+ * Проверка шлюза по конкретному адресу (без смены основного).
+ */
+function healthAt(url, timeout){
+    return requestAt(url, 'GET', '/lv/health', undefined, timeout || 5000)
+}
+
+/**
+ * Локальный шлюз — приложение Vision Player Gateway на той же приставке.
+ * Если адрес шлюза не задан, пробуем найти его сами.
+ */
+let localPromise = null
+
+function localUrl(){
+    return Settings.getStr('gateway_local_url') || ''
+}
+
+function probeLocal(){
+    let url = localUrl()
+
+    if(!url) return Promise.reject(new Error('no_local_url'))
+
+    return healthAt(url, 4000).then(data=>{
+        if(data && data.ok) setBase(url)
+
+        return { url: url, ok: !!(data && data.ok), data: data }
+    })
+}
+
+/**
+ * Убедиться, что адрес шлюза есть: задан пользователем или найден локально.
+ */
+function ensureBase(){
+    if(isConfigured()) return Promise.resolve(base)
+
+    if(localPromise) return localPromise
+
+    if(!Settings.getBool('gateway_auto_local')) return Promise.resolve('')
+
+    localPromise = probeLocal().then(result=>{
+        if(result.ok) Log.log('local gateway found:', result.url)
+        else localPromise = null
+
+        return base
+    }).catch(()=>{
+        localPromise = null
+
+        return base
+    })
+
+    return localPromise
+}
+
 export default {
     setBase,
     getBase,
     isConfigured,
     health,
+    healthAt,
+    probeLocal,
+    ensureBase,
+    localUrl,
     probe,
     startSession,
     status,

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Статус шлюза -->
+        <TextView
+            android:id="@+id/textStatusIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/status_stopped"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textStatusReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/vg_text_dim"
+            android:textSize="14sp" />
+
+        <include layout="@layout/divider" />
+
+        <!-- Адрес и состояние -->
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_gateway_address" />
+
+        <TextView
+            android:id="@+id/textAddress"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textIsSelectable="true" />
+
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_port" />
+
+        <TextView
+            android:id="@+id/textPort"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_token" />
+
+        <TextView
+            android:id="@+id/textToken"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_ffmpeg" />
+
+        <TextView
+            android:id="@+id/textFfmpeg"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_ffprobe" />
+
+        <TextView
+            android:id="@+id/textFfprobe"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_sessions" />
+
+        <TextView
+            android:id="@+id/textSessionsCount"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/VisionRowLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/label_uptime" />
+
+        <TextView
+            android:id="@+id/textUptime"
+            style="@style/VisionRowValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Управление -->
+        <Button
+            android:id="@+id/buttonStartStop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/action_start" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/buttonCopy"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/action_copy" />
+
+            <Button
+                android:id="@+id/buttonSettings"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/action_settings" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/buttonDownloadFfmpeg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/action_download_ffmpeg" />
+
+        <ProgressBar
+            android:id="@+id/progressDownload"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/textDownload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/vg_text_dim"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Сессии -->
+        <TextView
+            style="@style/VisionSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/section_sessions" />
+
+        <TextView
+            android:id="@+id/textSessionsEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sessions_empty"
+            android:textColor="@color/vg_text_dim"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/containerSessions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

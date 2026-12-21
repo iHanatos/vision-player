@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="36" x2="1492" y2="676" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10121D"/>
+      <stop offset=".54" stop-color="#17172A"/>
+      <stop offset="1" stop-color="#252044"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="1098" y1="80" x2="1550" y2="571" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB06B" stop-opacity=".8"/>
+      <stop offset=".46" stop-color="#A17BFF" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#5D6EFF" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="cardOne" x1="1050" y1="149" x2="1313" y2="541" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6986F"/>
+      <stop offset=".46" stop-color="#704D8F"/>
+      <stop offset="1" stop-color="#28294C"/>
+    </linearGradient>
+    <linearGradient id="cardTwo" x1="1229" y1="133" x2="1512" y2="568" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5D75AF"/>
+      <stop offset=".49" stop-color="#765BB0"/>
+      <stop offset="1" stop-color="#251F3D"/>
+    </linearGradient>
+    <linearGradient id="cardThree" x1="923" y1="181" x2="1199" y2="574" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D68F54"/>
+      <stop offset=".52" stop-color="#9E496C"/>
+      <stop offset="1" stop-color="#30223D"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="119" y1="318" x2="419" y2="318" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC16B"/>
+      <stop offset="1" stop-color="#F48C68"/>
+    </linearGradient>
+    <linearGradient id="iconAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFC16B"/>
+      <stop offset="1" stop-color="#F48C68"/>
+    </linearGradient>
+    <filter id="blur" x="872" y="39" width="790" height="654" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="66"/>
+    </filter>
+    <filter id="shadow" x="861" y="73" width="732" height="589" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+      <feOffset dy="22"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".32"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="clipOne"><rect x="1044" y="157" width="245" height="367" rx="24"/></clipPath>
+    <clipPath id="clipTwo"><rect x="1225" y="133" width="267" height="402" rx="24"/></clipPath>
+    <clipPath id="clipThree"><rect x="890" y="190" width="245" height="367" rx="24"/></clipPath>
+  </defs>
+
+  <rect width="1600" height="680" rx="34" fill="url(#bg)"/>
+  <circle cx="1282" cy="360" r="250" fill="url(#glow)" opacity=".55" filter="url(#blur)"/>
+
+  <g opacity=".18" stroke="#BDB8E8">
+    <path d="M0 568.5h1600M0 616.5h1600M0 664.5h1600"/>
+    <path d="M944 0v680M1008 0v680M1072 0v680M1136 0v680M1200 0v680M1264 0v680M1328 0v680M1392 0v680M1456 0v680M1520 0v680" opacity=".35"/>
+  </g>
+
+  <g transform="translate(116 106)">
+    <rect width="54" height="54" rx="16" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".15"/>
+    <path d="M17 15.5h20a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3v-18a3 3 0 0 1 3-3Z" stroke="#FFD18A" stroke-width="2.5"/>
+    <path d="M20 15.5v24m14-24v24M14.5 22h5m-5 11h5m15-11h5m-5 11h5" stroke="#FFD18A" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="m22.5 20.5 11 6-11 6v-12Z" fill="url(#iconAccent)"/>
+  </g>
+
+  <text x="188" y="141" fill="#C8C5DC" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="3.8">LAMPA  ×  VISION PLAYER</text>
+
+  <text x="116" y="282" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="82" font-weight="750" letter-spacing="-3.8">Vision Player</text>
+  <rect x="119" y="316" width="300" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="116" y="382" fill="#DDD9EC" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="450">Any codec on any TV:</text>
+  <text x="116" y="421" fill="#DDD9EC" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="450">DTS, TrueHD and Dolby Vision, no rebuild</text>
+  <text x="116" y="452" fill="#AAA6C0" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" letter-spacing="1.1">AUTHOR: HANATOS</text>
+
+  <g transform="translate(116 469)">
+    <rect width="188" height="43" rx="21.5" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".14"/>
+    <circle cx="22" cy="21.5" r="5" fill="#9BE6C0"/>
+    <text x="38" y="27" fill="#F4F1FF" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="650" letter-spacing=".3">HLS ON DEVICE</text>
+    <rect x="200" width="146" height="43" rx="21.5" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".14"/>
+    <path d="M222 13.5c.6 4.4 3.6 7.4 8 8-4.4.6-7.4 3.6-8 8-.6-4.4-3.6-7.4-8-8 4.4-.6 7.4-3.6 8-8Z" fill="#FFD18A" fill-opacity=".9"/>
+    <text x="240" y="27" fill="#F4F1FF" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="650" letter-spacing=".25">DOLBY VISION</text>
+    <rect x="358" width="140" height="43" rx="21.5" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".14"/>
+    <path d="M380 12v14m-4.5-4.5L380 26l4.5-4.5" stroke="#BCA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="397" y="27" fill="#F4F1FF" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="650" letter-spacing=".25">ANDROID TV</text>
+    <rect x="510" width="134" height="43" rx="21.5" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".14"/>
+    <path d="M532 21.5h11m-4.5-4.5 4.5 4.5-4.5 4.5" stroke="#9BE6C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="551" y="27" fill="#F4F1FF" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="650" letter-spacing=".25">DTS → EAC3</text>
+  </g>
+
+  <text x="116" y="600" fill="#9692AC" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="500" letter-spacing="1.3">DOLBY VISION · HDR10 · TRUEHD · DTS · ASS SUBTITLES</text>
+
+  <g filter="url(#shadow)">
+    <g transform="rotate(-10 1012 373)" clip-path="url(#clipThree)">
+      <rect x="890" y="190" width="245" height="367" rx="24" fill="url(#cardThree)"/>
+      <circle cx="1057" cy="275" r="105" fill="#FFD5A2" fill-opacity=".42"/>
+      <path d="M873 458c56-89 111-100 151-37s76 72 133 0v178H873V458Z" fill="#241D36" fill-opacity=".76"/>
+      <path d="M890 449c38-59 70-68 100-26 27 38 53 44 79 16" stroke="#F7D9B6" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>
+      <rect x="908" y="208" width="42" height="4" rx="2" fill="#FFFFFF" fill-opacity=".6"/>
+      <text x="914" y="452" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="46" font-weight="800" letter-spacing="-.5">HLS</text>
+      <text x="914" y="486" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" letter-spacing=".4">ON THE BOX</text>
+    </g>
+    <g transform="rotate(7 1167 342)" clip-path="url(#clipOne)">
+      <rect x="1044" y="157" width="245" height="367" rx="24" fill="url(#cardOne)"/>
+      <circle cx="1125" cy="281" r="77" fill="#F5C29A" fill-opacity=".7"/>
+      <path d="M1027 445c52-76 92-86 129-33 33 47 77 54 148 2v145h-277V445Z" fill="#28243B" fill-opacity=".88"/>
+      <path d="M1046 431c36-50 67-55 95-16 31 44 63 48 104 17" stroke="#EFD9CA" stroke-opacity=".76" stroke-width="4" stroke-linecap="round"/>
+      <rect x="1062" y="174" width="48" height="4" rx="2" fill="#FFFFFF" fill-opacity=".58"/>
+      <text x="1067" y="440" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="-1">4K</text>
+      <text x="1067" y="474" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700" letter-spacing=".4">DOLBY VISION</text>
+    </g>
+    <g transform="rotate(13 1358 334)" clip-path="url(#clipTwo)">
+      <rect x="1225" y="133" width="267" height="402" rx="24" fill="url(#cardTwo)"/>
+      <circle cx="1408" cy="227" r="96" fill="#D9D5FF" fill-opacity=".6"/>
+      <path d="M1202 422c65-72 112-69 145 9 37 88 78 90 170-2v150h-315V422Z" fill="#1F2038" fill-opacity=".84"/>
+      <path d="M1233 413c44-46 78-39 105 13 32 61 74 64 133 17" stroke="#DDDFFF" stroke-opacity=".76" stroke-width="4" stroke-linecap="round"/>
+      <rect x="1243" y="152" width="48" height="4" rx="2" fill="#FFFFFF" fill-opacity=".58"/>
+      <text x="1250" y="462" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="800" letter-spacing="-.4">DTS-HD MA</text>
+      <text x="1250" y="494" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" letter-spacing=".4">→ EAC3 5.1</text>
+    </g>
+  </g>
+
+  <g transform="translate(1265 575)">
+    <rect width="212" height="48" rx="24" fill="#211F36" stroke="#FFFFFF" stroke-opacity=".2"/>
+    <circle cx="26" cy="24" r="5" fill="#9BE6C0"/>
+    <text x="43" y="30" fill="#E7E3F3" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" letter-spacing=".6">NO REBUILD</text>
+  </g>
+</svg>

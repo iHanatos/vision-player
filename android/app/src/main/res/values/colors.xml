@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vg_primary">#FF1B5E20</color>
+    <color name="vg_primary_dark">#FF0B3D0B</color>
+    <color name="vg_accent">#FF80CBC4</color>
+    <color name="vg_background">#FF101512</color>
+    <color name="vg_surface">#FF1A211C</color>
+    <color name="vg_text">#FFE8F0E9</color>
+    <color name="vg_text_dim">#FFA6B3A8</color>
+    <color name="vg_ok">#FF4CAF50</color>
+    <color name="vg_error">#FFE53935</color>
+    <color name="vg_warning">#FFFFB300</color>
+    <color name="vg_divider">#FF2E382F</color>
+</resources>
