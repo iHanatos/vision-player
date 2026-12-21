@@ -4,6 +4,9 @@
   "private": true,
   "description": "Vision Player — внутренний плеер для Lampa с транскодированием, HDR/Dolby Vision и субтитрами",
   "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
